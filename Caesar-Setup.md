@@ -78,7 +78,7 @@ For each extra community, add a service to `docker-compose.yaml`, publish that p
 ```shell
 echo 'CAESAR_SITE=sub.example.com' >> .env
 ```
-> This is sourced automatically by docker-compose. It can domains, IPs directly, Tailscale nodes, whatever. 
+> This is sourced automatically by docker-compose. It can be domains, IPs directly, Tailscale nodes, whatever. 
 
 ## Starting the container:
 
