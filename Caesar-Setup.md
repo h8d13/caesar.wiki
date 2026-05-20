@@ -69,13 +69,12 @@ www IN A XX.XX.XX.XXX
 @ IN A XX.XX.XX.XXX
 ```
 
-You can also setup a wildcard to intercept subdomains (say you want to host several instances): 
+You can also setup a wildcard to intercept subdomains (say you want to host several instances): `foo.bar.com` and `baz.quux.com`
 
 ```
 * IN A XX.XX.XX.XXX
 ```
-For each extra community, add a service to `docker-compose.yaml` with its own data volume and `CAESAR_WEBRTC_PORT` (e.g. 40001), publish that port in compose, allow it in ufw/iptables.
-
+For each extra community, add a service to `docker-compose.yaml` with its own data volume and `CAESAR_WEBRTC_PORT` (e.g. 40001), publish that port in compose, allow it in ufw/iptables. Mostly one copy-paste.
 
 Now to wire it up to Caesar simply: 
 
