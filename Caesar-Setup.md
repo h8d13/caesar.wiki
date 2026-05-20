@@ -69,7 +69,7 @@ You can also setup a wildcard to intercept subdomains (say you want to host seve
 ```
 * IN A XX.XX.XX.XXX
 ```
-For each extra community, add a service to `docker-compose.yaml`, publish that port in compose. Mostly one copy-paste of the prod block.
+For each extra community, add a service to `docker-compose.yaml`, publish that port in compose. Mostly one copy-paste of the prod block, duplicate caesar + its caddy block, rename container, bump port range to non-overlapping (e.g. 40004-40007), point to new data dir.
 
 ## Wiring up to Caesar
 
