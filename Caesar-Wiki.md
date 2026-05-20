@@ -17,11 +17,12 @@ Recommended: install `ufw` and disable your VPS provider built-in firewall. Reas
 Make sure no services are running on the following:
 ```shell
 ufw enable
-ufw allow 443 # enable tcp/udp on https default port
-ufw allow 80/tcp # needed for caddy 
-ufw allow 40000 # enable tcp/udp for mediasoup
 ufw default deny incoming
 ufw default allow outgoing
+ufw allow 22/tcp # SSH adjust if you moved sshd off 22
+ufw allow 443 # caddy: https (tcp) + http/3 (udp)
+ufw allow 80/tcp # caddy ACME http-01 + http->https redirect
+ufw allow 40000 # enable tcp/udp for mediasoup
 ufw reload
 ```
 > Adapt these ports if you modified [docker-compose.yaml](https://github.com/h8d13/caesar/blob/master/docker-compose.yaml)
@@ -29,11 +30,15 @@ ufw reload
 The catch is to not expose the `CAESAR_PORT: "4991"` as this is our reverse proxy through Caddy.
 You can test this by `curl -v` this port directly, it should hang at Trying...
 
+> Note: docker publishes ports through its own iptables chain that bypasses ufw. So ufw protects against accidental host listeners, not against the ports compose publishes. The real surface is docker-compose.yaml's ports: blocks."
+
 ---
 
 Caddy: [caddy/Caddyfile](https://github.com/h8d13/caesar/blob/master/caddy/Caddyfile)
 
 This file can be edited to work with domains, IPs directly, Tailscale nodes, whatever. 
+
+> If you do not want a domain or have something running main domain. Can also use `tls internal` altho that will give you a browser warning and port `8443` for example. Example here [caddy/Caddyfile](https://github.com/h8d13/caesar/blob/master/caddy/Caddyfile.prod-dev)
 
 If you have a domain + a VPS, you can point to it by adding a A record:
 
@@ -49,5 +54,4 @@ You can also setup a wildcard to intercept subdomains (say you want to host seve
 ```
 For each extra community, add a service to `docker-compose.yaml` with its own data volume and `CAESAR_WEBRTC_PORT` (e.g. 40001), publish that port in compose, allow it in ufw/iptables, then add a `subdomain.example.com` or top level domain `reverse_proxy caesar-beta:4991` block in the `Caddyfile`.
 
-
-
+---
