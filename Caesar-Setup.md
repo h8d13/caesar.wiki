@@ -83,9 +83,10 @@ echo 'CAESAR_SITE=sub.example.com' >> .env
 
 ## Starting the container:
 
-Once this is done you can simply run: `./up.sh`
+Once this is done you can simply run: `./up.sh` this runs the prod variant on `443`.
 
 Also has a variant for `tls internal` on `8443` in case you already have another site and want to test prod build quickly:
+> Make sure to enable it in `ufw`.
 
 `./up.sh --prod-dev`
 
