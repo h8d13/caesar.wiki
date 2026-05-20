@@ -19,11 +19,14 @@ Make sure no services are running on the following:
 ufw enable
 ufw allow 443 # enable tcp/udp on https default port
 ufw allow 80/tcp # needed for caddy 
-ufw allow 4000 # enable tcp/udp for mediasoup
-ufw deny incoming
+ufw allow 40000 # enable tcp/udp for mediasoup
+ufw default deny incoming
+ufw default allow outgoing
 ufw reload
 ```
 > Adapt these ports if you modified [docker-compose.yaml](https://github.com/h8d13/caesar/blob/master/docker-compose.yaml)
+
+The catch is to not expose the `CAESAR_PORT: "4991"` as this is our reverse proxy through Caddy.
 
 ---
 
@@ -35,6 +38,7 @@ If you have a domain + a VPS, you can point to it by adding a A record:
 
 ```
 www IN A XX.XX.XX.XXX
+@ IN A XX.XX.XX.XXX
 ```
 
 You can also setup a wildcard to intercept subdomains (say you want to host several instances): 
@@ -42,5 +46,7 @@ You can also setup a wildcard to intercept subdomains (say you want to host seve
 ```
 * IN A XX.XX.XX.XXX
 ```
+For each extra community, add a service to `docker-compose.yaml` with its own data volume and `CAESAR_WEBRTC_PORT` (e.g. 40001), publish that port in compose, allow it in ufw/iptables, then add a subdomain.evoquus.com `reverse_proxy caesar-beta:4991` block in the `Caddyfile`.
 
-You'd then modify the two mentioned files above, to point to subdomains** on different ports** and enable them in `ufw` or `iptables`.
+
+
