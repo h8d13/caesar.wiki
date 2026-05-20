@@ -27,6 +27,7 @@ ufw reload
 > Adapt these ports if you modified [docker-compose.yaml](https://github.com/h8d13/caesar/blob/master/docker-compose.yaml)
 
 The catch is to not expose the `CAESAR_PORT: "4991"` as this is our reverse proxy through Caddy.
+You can test this by `curl -v` this port directly, it should hang at Trying...
 
 ---
 
