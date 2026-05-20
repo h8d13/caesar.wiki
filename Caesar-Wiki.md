@@ -24,12 +24,22 @@ ufw allow 80/tcp # caddy ACME http-01 + http->https redirect
 ufw allow 40000 # enable tcp/udp for mediasoup
 ufw enable && ufw status
 ```
-> Adapt these ports if you modified [docker-compose.yaml](https://github.com/h8d13/caesar/blob/master/docker-compose.yaml)
-
 The catch is to not expose the `CAESAR_PORT: "4991"` as this is our reverse proxy through Caddy.
 You can test this by `curl -v` this port directly, it should hang at Trying...
 
 > Note: `docker` publishes ports through its own `iptables` chain that bypasses `ufw`. So ufw protects against accidental host listeners, not against the ports compose publishes. The real surface is `docker-compose.yaml` `ports:` blocks.
+
+Docker uses ranges for mediasoup workers. On a cheap 4vCPUs server:
+```yaml
+    ports:
+      - "40000-40003:40000-40003/tcp"
+      - "40000-40003:40000-40003/udp"
+    environment:
+      CAESAR_PORT: "4991"
+      CAESAR_WEBRTC_WORKERS: "4"
+```
+
+> Adapt these ports if you modified [docker-compose.yaml](https://github.com/h8d13/caesar/blob/master/docker-compose.yaml)
 
 ---
 
