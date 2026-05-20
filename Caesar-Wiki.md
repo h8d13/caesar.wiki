@@ -30,7 +30,7 @@ ufw reload
 The catch is to not expose the `CAESAR_PORT: "4991"` as this is our reverse proxy through Caddy.
 You can test this by `curl -v` this port directly, it should hang at Trying...
 
-> Note: docker publishes ports through its own iptables chain that bypasses ufw. So ufw protects against accidental host listeners, not against the ports compose publishes. The real surface is docker-compose.yaml's ports: blocks."
+> Note: `docker` publishes ports through its own `iptables` chain that bypasses `ufw`. So ufw protects against accidental host listeners, not against the ports compose publishes. The real surface is `docker-compose.yaml` `ports:` blocks."
 
 ---
 
