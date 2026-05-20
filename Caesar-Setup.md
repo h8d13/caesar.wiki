@@ -66,13 +66,6 @@ www IN A XX.XX.XX.XXX
 @ IN A XX.XX.XX.XXX
 ```
 
-You can also setup a wildcard to intercept subdomains (say you want to host several instances): `foo.bar.com` and `baz.bar.com`
-
-```
-* IN A XX.XX.XX.XXX
-```
-For each extra community, add a service to `docker-compose.yaml`, publish that port in compose. Mostly one copy-paste of the prod block, duplicate caesar + its caddy block, rename container, bump port range to non-overlapping (e.g. 40004-40007), point to new data dir.
-
 ## Wiring up to Caesar
 
 > Or edit it with editor of your choice 
