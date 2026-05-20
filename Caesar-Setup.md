@@ -57,6 +57,8 @@ See also [net-buffers](https://github.com/h8d13/caesar/blob/master/net-buffers.s
 
 Caddy: [caddy/Caddyfile](https://github.com/h8d13/caesar/blob/master/caddy/Caddyfile)
 
+For further config refer to Caddy documentation: https://caddyserver.com/docs/
+
 If you have a domain + a VPS, you can point to it by adding a A record:
 
 ```
