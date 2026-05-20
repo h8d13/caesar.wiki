@@ -43,3 +43,4 @@ You can also setup a wildcard to intercept subdomains (say you want to host seve
 * IN A XX.XX.XX.XXX
 ```
 
+You would then modify the two mentioned files above to point to subdomains on different ports and enable them in `ufw` or `iptables`.
