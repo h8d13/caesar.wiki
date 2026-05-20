@@ -36,7 +36,7 @@ You can test this by `curl -v` this port directly, it should hang at Trying...
 
 --
 
-## vCPUs depending on your VPS
+## vCPUs depending on VPS
 
 Docker uses ranges for mediasoup workers. On a cheap 4vCPUs server:
 ```yaml
@@ -80,7 +80,7 @@ For each extra community, add a service to `docker-compose.yaml` with its own da
 Now to wire it up to Caesar simply: 
 
 ```shell
-echo 'CAESAR_DOMAIN=sub.example.com' > .env
+echo 'CAESAR_DOMAIN=sub.example.com' >> .env
 ```
 
 > This is sourced automatically by docker-compose. 
