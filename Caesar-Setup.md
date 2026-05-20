@@ -24,7 +24,6 @@ ufw default allow outgoing
 ufw allow 22/tcp # SSH adjust if you moved sshd off 22
 ufw allow 443 # caddy: https (tcp) + http/3 (udp)
 ufw allow 80/tcp # caddy ACME http-01 + http->https redirect
-ufw allow 40000 # enable tcp/udp for mediasoup
 ufw enable && ufw status
 ```
 
@@ -65,12 +64,12 @@ www IN A XX.XX.XX.XXX
 @ IN A XX.XX.XX.XXX
 ```
 
-You can also setup a wildcard to intercept subdomains (say you want to host several instances): `foo.bar.com` and `baz.quux.com`
+You can also setup a wildcard to intercept subdomains (say you want to host several instances): `foo.bar.com` and `baz.bar.com`
 
 ```
 * IN A XX.XX.XX.XXX
 ```
-For each extra community, add a service to `docker-compose.yaml` with its own data volume and `CAESAR_WEBRTC_PORT` (e.g. 40001), publish that port in compose, allow it in ufw/iptables. Mostly one copy-paste.
+For each extra community, add a service to `docker-compose.yaml`, publish that port in compose. Mostly one copy-paste of the prod block.
 
 ## Wiring up to Caesar
 
