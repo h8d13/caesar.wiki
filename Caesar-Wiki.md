@@ -12,7 +12,7 @@ This can be installed on any linux server.
 
 > You can also achieve this with [rootless-docker](https://docs.docker.com/engine/security/rootless/) or `podman` equivalents.
 
-Recommended: install `ufw` and disable your VPS provider built-in firewall. Reason being that a lot of cheap VPS providers do not support HTTP/3. 
+Recommended: install `ufw` and disable your VPS provider built-in firewall. Reason being that a lot of cheap VPS providers do not support HTTP/3-Quic protocol. 
 
 Make sure no services are running on the following:
 ```shell
@@ -24,4 +24,22 @@ ufw deny incoming
 ufw reload
 ```
 > Adapt these ports if you modified [docker-compose.yaml](https://github.com/h8d13/caesar/blob/master/docker-compose.yaml)
+
+---
+
+Caddy: [caddy/Caddyfile](https://github.com/h8d13/caesar/blob/master/caddy/Caddyfile)
+
+This file can be edited to work with domains, IPs directly, Tailscale nodes, whatever. 
+
+If you have a domain + a VPS, you can point to it by adding a A record:
+
+```
+www IN A XX.XX.XX.XXX
+```
+
+You can also setup a wildcard to intercept subdomains (say you want to host several instances): 
+
+```
+* IN A XX.XX.XX.XXX
+```
 
