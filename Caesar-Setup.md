@@ -14,7 +14,8 @@ This can be installed on any linux server.
 
 Recommended: install `ufw` and disable your VPS provider built-in firewall. Reason being that a lot of cheap VPS providers do not support HTTP/3-Quic protocol. 
 
-Make sure no services are running on the following:
+Setting up the firewall locally:
+
 ```shell
 ufw default deny incoming
 ufw default allow outgoing
@@ -24,7 +25,9 @@ ufw allow 80/tcp # caddy ACME http-01 + http->https redirect
 ufw allow 40000 # enable tcp/udp for mediasoup
 ufw enable && ufw status
 ```
-The catch is to not expose the `CAESAR_PORT: "4991"` as this is our reverse proxy through Caddy.
+
+The catch is to not expose the `CAESAR_PORT: "4991"` as this is our reverse proxy through `caddy`.
+
 You can test this by `curl -v` this port directly, it should hang at Trying...
 
 > Note: `docker` publishes ports through its own `iptables` chain that bypasses `ufw`. So ufw protects against accidental host listeners, not against the ports compose publishes. The real surface is `docker-compose.yaml` `ports:` blocks.
