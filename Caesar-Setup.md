@@ -58,10 +58,6 @@ See also [net-buffers](https://github.com/h8d13/caesar/blob/master/net-buffers.s
 
 Caddy: [caddy/Caddyfile](https://github.com/h8d13/caesar/blob/master/caddy/Caddyfile)
 
-This file can be edited to work with domains, IPs directly, Tailscale nodes, whatever. 
-
-> If you do not want a domain or have something running main domain. Can also use `tls internal` altho that will give you a browser warning and port `8443` for example. Example here [caddy/Caddyfile](https://github.com/h8d13/caesar/blob/master/caddy/Caddyfile.prod-dev)
-
 If you have a domain + a VPS, you can point to it by adding a A record:
 
 ```
@@ -76,12 +72,21 @@ You can also setup a wildcard to intercept subdomains (say you want to host seve
 ```
 For each extra community, add a service to `docker-compose.yaml` with its own data volume and `CAESAR_WEBRTC_PORT` (e.g. 40001), publish that port in compose, allow it in ufw/iptables. Mostly one copy-paste.
 
-Now to wire it up to Caesar simply: 
+## Wiring up to Caesar
+
+> Or edit it with editor of your choice 
 
 ```shell
-echo 'CAESAR_DOMAIN=sub.example.com' >> .env
+echo 'CAESAR_SITE=sub.example.com' >> .env
 ```
+> This is sourced automatically by docker-compose. It can domains, IPs directly, Tailscale nodes, whatever. 
 
-> This is sourced automatically by docker-compose. 
+## Starting the container:
+
+Once this is done you can simply run: `./up.sh`
+
+Also has a variant for `tls internal` on `8443` in case you already have another site and want to test prod build quickly:
+
+`./up.sh --prod-dev`
 
 ---
