@@ -68,7 +68,7 @@ www IN A XX.XX.XX.XXX
 
 ## Wiring up to Caesar
 
-> Or edit it with editor of your choice 
+> Or edit it `.env` with editor of your choice.
 
 ```shell
 echo 'CAESAR_SITE=sub.example.com' >> .env
