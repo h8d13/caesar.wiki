@@ -1,4 +1,4 @@
-Step by step, deploy your own servers.
+Step by step, deploy your own server.
 
 It is very simple really:
 
