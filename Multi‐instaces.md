@@ -67,3 +67,15 @@ docker compose --profile prod exec caddy caddy reload --config /etc/caddy/Caddyf
 ```
 
 No downtime. Caddy picks up the new site block live.
+
+---
+
+## Handling unknown subdomains
+
+Add a catch-all after your instance blocks. Caddy matches specific blocks first, so existing instances are unaffected.
+
+```
+*.example.com {
+    redir https://example.com 301
+}
+```
