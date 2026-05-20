@@ -46,7 +46,7 @@ You can also setup a wildcard to intercept subdomains (say you want to host seve
 ```
 * IN A XX.XX.XX.XXX
 ```
-For each extra community, add a service to `docker-compose.yaml` with its own data volume and `CAESAR_WEBRTC_PORT` (e.g. 40001), publish that port in compose, allow it in ufw/iptables, then add a subdomain.evoquus.com `reverse_proxy caesar-beta:4991` block in the `Caddyfile`.
+For each extra community, add a service to `docker-compose.yaml` with its own data volume and `CAESAR_WEBRTC_PORT` (e.g. 40001), publish that port in compose, allow it in ufw/iptables, then add a `subdomain.example.com` or top level domain `reverse_proxy caesar-beta:4991` block in the `Caddyfile`.
 
 
 
