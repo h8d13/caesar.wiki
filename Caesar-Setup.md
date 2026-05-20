@@ -2,7 +2,7 @@ Step by step, deploy your own servers.
 
 It is very simple really:
 
-Prerequisites: 
+# Prerequisites: 
 
 ```shell
 git bash docker-compose
@@ -11,6 +11,8 @@ git bash docker-compose
 This can be installed on any linux server.
 
 > You can also achieve this with [rootless-docker](https://docs.docker.com/engine/security/rootless/) or `podman` equivalents.
+
+## Firewall 
 
 Recommended: install `ufw` and disable your VPS provider built-in firewall. Reason being that a lot of cheap VPS providers do not support HTTP/3-Quic protocol. 
 
@@ -32,6 +34,10 @@ You can test this by `curl -v` this port directly, it should hang at Trying...
 
 > Note: `docker` publishes ports through its own `iptables` chain that bypasses `ufw`. So ufw protects against accidental host listeners, not against the ports compose publishes. The real surface is `docker-compose.yaml` `ports:` blocks.
 
+--
+
+## vCPUs depending on your VPS
+
 Docker uses ranges for mediasoup workers. On a cheap 4vCPUs server:
 ```yaml
     ports:
@@ -47,6 +53,8 @@ Docker uses ranges for mediasoup workers. On a cheap 4vCPUs server:
 See also [docker-compose.yaml](https://github.com/h8d13/caesar/blob/master/net-buffers.sh) helper.
 
 ---
+
+## Domains
 
 Caddy: [caddy/Caddyfile](https://github.com/h8d13/caesar/blob/master/caddy/Caddyfile)
 
@@ -66,6 +74,15 @@ You can also setup a wildcard to intercept subdomains (say you want to host seve
 ```
 * IN A XX.XX.XX.XXX
 ```
-For each extra community, add a service to `docker-compose.yaml` with its own data volume and `CAESAR_WEBRTC_PORT` (e.g. 40001), publish that port in compose, allow it in ufw/iptables, then add a `subdomain.example.com` or top level domain `reverse_proxy caesar-beta:4991` block in the `Caddyfile`.
+For each extra community, add a service to `docker-compose.yaml` with its own data volume and `CAESAR_WEBRTC_PORT` (e.g. 40001), publish that port in compose, allow it in ufw/iptables.
+
+
+Now to wire it up to Caesar simply: 
+
+```shell
+echo 'CAESAR_DOMAIN=sub.example.com' > .env
+```
+
+> This is sourced automatically by docker-compose. 
 
 ---
