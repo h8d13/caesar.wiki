@@ -39,3 +39,10 @@ Docker has a variant for `tls internal` on `8443` in case you have another site 
 [Radix UI](https://www.radix-ui.com/)
 [ShadCN UI](https://ui.shadcn.com/)
 [Tailwind CSS](https://tailwindcss.com/)
+
+---
+
+## Pre-commit
+
+Useful to run `prettier` on commit [.pre-commit-config.yaml](https://github.com/h8d13/caesar/blob/master/.pre-commit-config.yaml)
+
