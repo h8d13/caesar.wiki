@@ -86,10 +86,10 @@ echo 'CAESAR_SITE=sub.example.com' >> .env
 
 It can be domains, IPs directly, Tailscale nodes, whatever.
 
-## Starting the container:
+## Starting the container
 
 Once this is done you can simply run: `./up.sh` this runs the prod variant on `443`.
 
-## Keeping it updated
+# Keeping it updated
 
 Simply: `./updown.sh && ./up.sh`
