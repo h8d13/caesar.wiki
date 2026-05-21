@@ -25,7 +25,9 @@ Missing INI sections are filled from defaults on every boot and rewritten, so ol
 
 ---
 
-## Internal / build-time (avoid touching, unless you know what you doing)
+## Internal / build-time 
+
+> Avoid touching, unless you know what you doing
 
 | Variable | Set by | Purpose |
 |---|---|---|
