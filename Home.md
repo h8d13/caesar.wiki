@@ -35,6 +35,15 @@ You can test this by `curl -v` this port directly, it should hang at Trying...
 
 ---
 
+## Get the source code
+
+```shell
+git clone --depth 1 https://github.com/h8d13/caesar
+cd caesar
+```
+
+---
+
 ## vCPUs depending on VPS
 
 Docker uses ranges for mediasoup workers. On a cheap 4vCPUs server:
@@ -81,3 +90,6 @@ It can be domains, IPs directly, Tailscale nodes, whatever.
 
 Once this is done you can simply run: `./up.sh` this runs the prod variant on `443`.
 
+## Keeping it updated
+
+Simply: `./updown.sh && ./up.sh`
