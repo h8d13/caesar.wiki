@@ -14,7 +14,7 @@ Main command: `./dev.sh`
 
 All your host needs is `pnpm` and `nodejs` installed. (I assume linux. But you can just use docker on Winslows/MacOS)
 
-On first launch it will download `mediasoup` release from github so that you do not need to build it manually.
+On first launch it will download `mediasoup` release from [mediasoup-github](https://github.com/versatica/mediasoup) so that you do not need to build it manually.
 
 We also have the same setup inside docker through `caesar-dev` profile. 
 
