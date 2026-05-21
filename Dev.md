@@ -6,7 +6,7 @@ Migration from `bun` to `pnpm` was done for two reasons:
 - Allows better handling of deps/conf files. 
 - Package manager `bun` was segfaulting/sigill during dev.
 
-Main command: `./dev.sh`
+Main command: `./dev.sh` and `useToken("dev")` in DevTools Console.
 
 ---
 
