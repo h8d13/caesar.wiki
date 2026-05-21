@@ -44,7 +44,7 @@ Port math: primary uses `40000-40003` (4 workers), next instance starts at `4000
 
 Append to `caddy/Caddyfile`:
 
-```json
+```Caddyfile
 foo.example.com {
     reverse_proxy caesar-foo:4991
 }
