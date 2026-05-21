@@ -29,3 +29,13 @@ Docker has a variant for `tls internal` on `8443` in case you have another site 
 `./up.sh --prod-dev`
 
 ---
+
+## Stack
+
+[tRPC](https://trpc.io/)
+[Mediasoup](https://mediasoup.org/)
+[Drizzle ORM](https://orm.drizzle.team/)
+[React](https://react.dev/)
+[Radix UI](https://www.radix-ui.com/)
+[ShadCN UI](https://ui.shadcn.com/)
+[Tailwind CSS](https://tailwindcss.com/)
