@@ -92,6 +92,11 @@ It can be domains, IPs directly, Tailscale nodes, whatever.
 
 Once this is done you can simply run: `./up.sh` this runs the prod variant on port `443`. Access at: `https://yourdomain.ext` or with `www` depending on how you set it up.
 
+Then `docker logs caesar` on first run will give you a unique one-time use UUID. 
+
+Login through the main entry page: First user is always allowed without an invite.
+Go to DevTools > Console: `useToken("UUID")` this sets you as the server owner.
+
 # Keeping it updated
 
 Simply: `./updown.sh && ./up.sh`
