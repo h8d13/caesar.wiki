@@ -33,7 +33,7 @@ You can test this by `curl -v` this port directly, it should hang at Trying...
 
 > Note: `docker` publishes ports through its own `iptables` chain that bypasses `ufw`. So ufw protects against accidental host listeners, not against the ports compose publishes. The real surface is `docker-compose.yaml` `ports:` blocks.
 
---
+---
 
 ## vCPUs depending on VPS
 
