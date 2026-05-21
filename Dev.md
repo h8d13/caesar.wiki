@@ -1,6 +1,6 @@
 ## Setting up dev
 
-Hot-reload via [dev.sh](.../dev.sh) runs `pnpm dev` in `apps/client` (Vite) and `apps/server` (tsx watch).
+Main command: `./dev.sh` runs Vite (client) and `tsx watch` (server) directly, no pnpm wrapper.
 
 Migration from `bun` to `pnpm` was done for two reasons: 
 - Allows better handling of deps/conf files. 
@@ -10,7 +10,7 @@ Main command: `./dev.sh`
 
 ---
 
-All your host needs is `pnpm` and `nodejs` installed. 
+All your host needs is `pnpm` and `nodejs` installed. (I assume linux. But you can just use docker on Winslows/MacOS)
 
 On first launch it will download `mediasoup` release from github so that you do not need to build it manually.
 
