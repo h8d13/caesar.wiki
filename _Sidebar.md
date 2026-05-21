@@ -1,1 +1,1 @@
-Discord Alternative on **your bare-metal.**
+Discord Alternative on **per your rules**
