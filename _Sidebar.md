@@ -1,1 +1,1 @@
-Discord Alternative on **per your rules**
+Discord Alternative **per your rules**
