@@ -8,6 +8,8 @@ Migration from `bun` to `pnpm` was done for two reasons:
 
 Main command: `./dev.sh` and `useToken("dev")` in DevTools Console.
 
+To nuke local dev data: `rm -rf ./apps/server/data/` 
+ 
 ---
 
 ## Requirements
