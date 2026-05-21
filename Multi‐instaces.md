@@ -72,10 +72,4 @@ No downtime. Caddy picks up the new site block live.
 
 ## Handling unknown subdomains
 
-Add a catch-all after your instance blocks. Caddy matches specific blocks first, so existing instances are unaffected.
-
-```
-*.example.com {
-    redir https://example.com 301
-}
-```
+[Multi-domain redirect](https://github.com/h8d13/caesar/blob/master/caddy/Caddyfile.example)
