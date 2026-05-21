@@ -1,6 +1,6 @@
 ## Setting up dev
 
-Main command: `./dev.sh` runs Vite (client) and `tsx watch` (server) directly, no pnpm wrapper.
+Main command: `./dev.sh` runs Vite (client) and `tsx watch` (server) directly, no `pnpm` wrapper.
 
 Migration from `bun` to `pnpm` was done for two reasons: 
 - Allows better handling of deps/conf files. 
