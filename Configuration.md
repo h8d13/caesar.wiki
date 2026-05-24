@@ -44,7 +44,6 @@ Missing INI sections are filled from defaults on every boot and rewritten, so ol
 - **Prod (single instance)**: write to `.env` at the repo root. `docker-compose.yaml` sources it automatically.
 - **Prod (multi-instance)**: per-service `environment:` block in `docker-compose.yaml`.
 - **Dev (`./dev.sh`)**: export in your shell or prepend the command. `MEDIASOUP_WORKER_BIN` is auto-set by the script.
-- **Persistent overrides without env**: edit `config.ini` under the data dir. Env still wins on next boot.
 
 ---
 
