@@ -51,4 +51,3 @@ Missing INI sections are filled from defaults on every boot and rewritten, so ol
 
 No env overrides. Edit `config.ini` directly under `[rateLimiters.*]`. Each limiter has `maxRequests` + `windowMs`. Defaults are in `apps/server/src/config.ts`.
 
-Available limiters: `sendAndEditMessage`, `joinVoiceChannel`, `joinServer`, `signalTyping`, `getMessages`, `markAsRead`, `toggleMessageReaction`, `addEmoji`, `openDirectMessage`, `handshake`.
