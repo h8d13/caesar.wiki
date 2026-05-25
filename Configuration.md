@@ -22,8 +22,8 @@ Missing INI sections are filled from defaults on every boot and rewritten, so ol
 | `CAESAR_WEBRTC_MAX_BITRATE` | `30000000` (30 Mbps) | positive integer (bps) | Per-user transport cap (sum of inbound + outbound across that user's mic/cam/screenshare). Applied via `setMaxIncomingBitrate` / `setMaxOutgoingBitrate`. |
 | `CAESAR_WEBRTC_LOG_LEVEL` | `warn` in prod, `debug` in dev | `debug`, `warn`, `error`, `none` | Mediasoup worker log verbosity. |
 | `CAESAR_WEBAUTHN_RPNAME` | `Caesar` | string | 2FA hardware keys. Display name shown in browser 2FA prompts. |
-| `CAESAR_TRUSTED_PROXY_HOPS` | `1` | non-negative integer | How many reverse proxies sit in front of the app. The client IP (used for rate limiting, login lockout and audit logs) is taken as the Nth `X-Forwarded-For` entry from the right; entries further left are client-supplied and ignored. `1` matches the bundled Caddy. Set `0` when the app is exposed directly (trust only the socket peer, ignore all forwarding headers). |
-| `CAESAR_TRUSTED_CLIENT_IP_HEADER` | empty | header name, e.g. `cf-connecting-ip` | Opt-in single-value real-IP header for CDN deployments (e.g. Cloudflare). When set it overrides `CAESAR_TRUSTED_PROXY_HOPS`. Leave empty unless you are actually behind that CDN, otherwise the header is spoofable. |
+| `CAESAR_TRUSTED_PROXY_HOPS` | `1` | non-negative integer | Reverse proxies in front of the app. Client IP (for rate limiting + audit) is the Nth `X-Forwarded-For` from the right. `1` matches the bundled Caddy; `0` = exposed directly (trust socket peer only). |
+| `CAESAR_TRUSTED_CLIENT_IP_HEADER` | empty | header name | Single-value real-IP header to trust for CDN setups (e.g. `cf-connecting-ip` behind Cloudflare). Overrides `CAESAR_TRUSTED_PROXY_HOPS`. Empty = don't trust such headers (spoofable). |
 
 ---
 
