@@ -22,6 +22,12 @@ Missing INI sections are filled from defaults on every boot and rewritten, so ol
 | `CAESAR_WEBRTC_MAX_BITRATE` | `30000000` (30 Mbps) | positive integer (bps) | Per-user transport cap (sum of inbound + outbound across that user's mic/cam/screenshare). Applied via `setMaxIncomingBitrate` / `setMaxOutgoingBitrate`. |
 | `CAESAR_WEBRTC_LOG_LEVEL` | `warn` in prod, `debug` in dev | `debug`, `warn`, `error`, `none` | Mediasoup worker log verbosity. |
 | `CAESAR_WEBAUTHN_RPNAME` | `Caesar` | string | 2FA hardware keys. Display name shown in browser 2FA prompts. |
+| `CAESAR_TRUSTED_PROXY_HOPS` | `1` | non-negative integer | How many reverse proxies sit in front of the app. The client IP (used for rate limiting, login lockout and audit logs) is taken as the Nth `X-Forwarded-For` entry from the right; entries further left are client-supplied and ignored. `1` matches the bundled Caddy. Set `0` when the app is exposed directly (trust only the socket peer, ignore all forwarding headers). |
+| `CAESAR_TRUSTED_CLIENT_IP_HEADER` | empty | header name, e.g. `cf-connecting-ip` | Opt-in single-value real-IP header for CDN deployments (e.g. Cloudflare). When set it overrides `CAESAR_TRUSTED_PROXY_HOPS`. Leave empty unless you are actually behind that CDN, otherwise the header is spoofable. |
+| `CAESAR_LOGIN_LOCKOUT_MAX_FAILURES` | `10` | non-negative integer | Failed credential attempts from one IP before it is locked out. Sits behind the `joinServer` burst limiter and targets sustained brute force; a successful login clears the counter. IP-keyed, not per-account (avoids account-lockout DoS). In-memory, resets on restart. |
+| `CAESAR_LOGIN_LOCKOUT_WINDOW_MS` | `900000` (15 min) | non-negative integer (ms) | Window over which failures accumulate. |
+| `CAESAR_LOGIN_LOCKOUT_BASE_LOCK_MS` | `300000` (5 min) | non-negative integer (ms) | First lock duration once the threshold is hit; doubles per extra failure. |
+| `CAESAR_LOGIN_LOCKOUT_MAX_LOCK_MS` | `3600000` (1 h) | non-negative integer (ms) | Cap on the doubling lock duration. |
 
 ---
 
