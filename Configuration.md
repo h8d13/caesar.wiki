@@ -1,10 +1,11 @@
 ## How config resolves
 
-Caesar reads `config.ini` (auto-created at first boot under the data volume, e.g. `./data/config.ini`). Env vars listed below override the matching INI key at startup. 
+Two separate mechanisms, mostly independent in practice:
 
-> Unset env var + unset INI key falls back to the default.
+- **Env vars** (table below): read directly at startup. Most are env-only and have no `config.ini` counterpart.
+- **`config.ini`** (auto-created under the data volume, e.g. `./data/config.ini`): file-based config, currently the rate limiters and login lockout. Missing sections are refilled from defaults and rewritten on every boot, so old configs self-upgrade (no manual migration).
 
-Missing INI sections are filled from defaults on every boot and rewritten, so old configs upgrade themselves when new keys are added. No manual migration.
+A few keys overlap (`CAESAR_PORT`, `CAESAR_DEBUG`, `CAESAR_MAX_USERS`, `CAESAR_WEBRTC_*`): the INI carries the default and the env var overrides it at runtime (not written back to the file).
 
 ---
 
