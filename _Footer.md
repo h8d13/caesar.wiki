@@ -1,1 +1,1 @@
-Made with 🖤
+Made with 🖤 [CHANGELOG](https://github.com/h8d13/caesar/blob/master/.github/CHANGELOG.md)
