@@ -1,11 +1,11 @@
 ## How config resolves
 
-Two separate mechanisms, mostly independent in practice:
+Two separate mechanisms, fully disjoint:
 
-- **Env vars** (table below): read directly at startup. Most are env-only and have no `config.ini` counterpart.
-- **`config.ini`** (auto-created under the data volume, e.g. `./data/config.ini`): file-based config, currently the rate limiters and login lockout. Missing sections are refilled from defaults and rewritten on every boot, so old configs self-upgrade (no manual migration).
+- **Env vars** (table below): read directly at startup. They own all deploy/infra knobs (`server`, `webRtc`, `limits`). None have a `config.ini` counterpart.
+- **`config.ini`** (auto-created under the data volume, e.g. `./data/config.ini`): file-based config, holds the rate limiters and login lockout only. Missing sections are refilled from defaults and rewritten on every boot, so old configs self-upgrade (no manual migration).
 
-A few keys overlap (`CAESAR_PORT`, `CAESAR_DEBUG`, `CAESAR_MAX_USERS`, `CAESAR_WEBRTC_*`): the INI carries the default and the env var overrides it at runtime (not written back to the file).
+No key lives in both. Set ports, debug, WebRTC and the user cap via env; tune the limiters in `config.ini`.
 
 ---
 
@@ -50,7 +50,7 @@ A few keys overlap (`CAESAR_PORT`, `CAESAR_DEBUG`, `CAESAR_MAX_USERS`, `CAESAR_W
 
 ---
 
-## Rate limiters (INI only)
+## Rate limiters & login lockout (INI only)
 
-No env overrides. Edit `config.ini` directly under `[rateLimiters.*]`. Each limiter has `maxRequests` + `windowMs`. Defaults are in `apps/server/src/config.ts`.
+No env overrides. Edit `config.ini` directly: `[rateLimiters.*]` (each limiter has `maxRequests` + `windowMs`) and `[loginLockout]` (`maxFailures`, `windowMs`, `baseLockMs`, `maxLockMs`). Defaults are in `apps/server/src/config.ts`.
 
