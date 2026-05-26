@@ -49,11 +49,11 @@ cd caesar
 Docker uses ranges for mediasoup workers. On a cheap 4vCPUs server:
 ```yaml
     ports:
-      - "40000-40003:40000-40003/tcp"
-      - "40000-40003:40000-40003/udp"
+      - "40000-40002:40000-40002/tcp"
+      - "40000-40002:40000-40002/udp"
     environment:
       CAESAR_PORT: "4991"
-      CAESAR_WEBRTC_WORKERS: "4"
+      CAESAR_WEBRTC_WORKERS: "3"
 ```
 
 > Adapt these ports according to number of CPUs (your hardware becomes the limit) if you modified [docker-compose.yaml](https://github.com/h8d13/caesar/blob/master/docker-compose.yaml)
