@@ -56,9 +56,8 @@ Docker uses ranges for mediasoup workers. On a cheap 4vCPUs server:
       CAESAR_WEBRTC_WORKERS: "3"
 ```
 
+> Note: I left one vCPU but you could also try with 4 in config above.
 > Adapt these ports according to number of CPUs (your hardware becomes the limit) if you modified [docker-compose.yaml](https://github.com/h8d13/caesar/blob/master/docker-compose.yaml)
-
-Note: I left one vCPU but you could also try with 4 in config above.
 
 See also [net-buffers](https://github.com/h8d13/caesar/blob/master/scripts/net-buffers.sh) helper. This increases memory for media-soup in case you plan to run multiple screen-share/webcams at the same time.
 
