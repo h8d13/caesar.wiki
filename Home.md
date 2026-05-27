@@ -5,10 +5,10 @@ It is very simple really:
 # Prerequisites: 
 
 ```shell
-git bash docker-compose
+git bash docker.io docker-compose
 ```
 
-This can be installed on any linux server.
+This can be installed on any linux server. Optionally install `sqlite3` and `binutils` for debugging. 
 
 > You can also achieve this with [rootless-docker](https://docs.docker.com/engine/security/rootless/) or `podman` equivalents.
 
