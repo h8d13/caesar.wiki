@@ -102,3 +102,4 @@ Go to DevTools > Console: `useToken("UUID")` this sets you as the server owner.
 # Keeping it updated
 
 Simply: `./updown.sh && ./up.sh`
+> Optionally remove the previous docker cache `docker system prune`
