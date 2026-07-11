@@ -33,7 +33,8 @@
 
 ### Others: 
 
+- Access control lists + Invite only model
+- Drag and drop users
 - Noise suppression options + settings
 - Casino + Other activities modules...
-- Access control lists + Invite only model
 - Multiple workers for streams/voice
