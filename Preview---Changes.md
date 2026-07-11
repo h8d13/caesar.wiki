@@ -12,3 +12,27 @@
 <img width="33%" alt="Screenshot_20260527_121036" src="https://github.com/user-attachments/assets/17417a01-52b6-4377-8a78-926b487e8603" />
 <img width="33%" alt="Screenshot_20260527_121101" src="https://github.com/user-attachments/assets/5fc42ffe-da98-4039-9053-53f6ad947e10" />
 <img width="33%" alt="Screenshot_20260527_121124" src="https://github.com/user-attachments/assets/add52160-8b92-44d4-8f84-1a766709cf08" />
+
+---
+
+### GIF support
+
+<img width="331" height="410" alt="Screenshot_20260711_151717" src="https://github.com/user-attachments/assets/06953c65-5f5c-4ed3-a15d-e1a35757619f" />
+
+### Markdown support
+
+<img width="1291" height="917" alt="Screenshot_20260711_151750" src="https://github.com/user-attachments/assets/9026b490-5362-4ecc-9098-75ace2fa5d45" />
+
+### Soundboard + Controls
+
+<img width="336" height="225" alt="Screenshot_20260711_151840" src="https://github.com/user-attachments/assets/42f63ee6-0c17-4b82-8942-60dcebf49dc2" />
+
+### Whiteboards
+
+<img width="653" height="959" alt="Screenshot_20260711_152025" src="https://github.com/user-attachments/assets/b81d12d3-4f6d-437f-9fd1-5676622c2f5f" />
+
+### Others: 
+
+- Casino + Other activities modules...
+- Access control lists + Invite only model
+- Multiple workers for streams/voice
