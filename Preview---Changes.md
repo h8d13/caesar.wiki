@@ -37,5 +37,5 @@
 - Security + Sessions + Notifications options
 - Drag and drop users/channels/categories + Mentions channels/users
 - Noise suppression options + settings
-- Casino + Other activities modules...
 - Multiple workers for streams/voice
+- Casino + Other activities modules...
