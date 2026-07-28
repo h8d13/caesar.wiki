@@ -76,6 +76,20 @@ www IN A XX.XX.XX.XXX
 @ IN A XX.XX.XX.XXX
 ```
 
+`CAESAR_SITE` is one canonical host, not a list: it is also the WebAuthn RP ID
+(hardware 2FA / passkeys are bound to it), so the server refuses to boot on a
+value containing a space or a comma. Serve the `www` record by adding its own
+redirect block to `caddy/Caddyfile`:
+
+```Caddyfile
+www.example.com {
+	redir https://example.com{uri} 301
+}
+```
+
+Both records then work, certs are issued for both, and the RP ID stays
+`example.com`. Skip the `www` A record if you don't want the alias.
+
 ## Wiring up to Caesar
 
 > Or edit it `.env` with editor of your choice.
@@ -85,7 +99,13 @@ echo 'CAESAR_SITE=sub.example.com' >> .env
 ```
 > This is sourced automatically by docker-compose and ignored in `.gitignore`. 
 
-It can be domains, IPs directly, Tailscale nodes, whatever.
+It can be domains, IPs directly, Tailscale nodes, whatever. One host, no port:
+the port belongs to Caddy, which publishes 80/443 (`host:port` only works for
+the `prod-dev` profile on `:8443`).
+
+Both containers read it, for different reasons: Caddy as the site address (cert
+name + which `Host` it answers), the server as the WebAuthn RP ID and expected
+origin.
 
 > Full env var reference: [Configuration](./Configuration).
 
