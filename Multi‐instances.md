@@ -15,17 +15,17 @@ Site blocks mean a [Custom Caddyfile](./Home#custom-caddyfile): set that up firs
 
 **1. Add the service to `docker-compose.override.yaml`**
 
-Same gitignored file as the Caddy override, under its `services:`.
+Same file as the Caddy override: the service under `services:`, its data
+volume under a top-level `volumes:`.
 
 Copy the `caesar` prod block. Change the container name, bump the port range, and set `CAESAR_WEBRTC_PORT` to match the new base port:
 
 ```yaml
   caesar-foo:
-    image: ghcr.io/h8d13/caesar:latest # from source: `up.sh` tags its build as this
+    image: ghcr.io/h8d13/caesar:${CAESAR_IMAGE_TAG:-latest}
     container_name: caesar-foo
     restart: unless-stopped
     stop_grace_period: 2s
-    profiles: ["prod"]
     ports:
       - "40004-40007:40004-40007/tcp"
       - "40004-40007:40004-40007/udp"
@@ -35,10 +35,13 @@ Copy the `caesar` prod block. Change the container name, bump the port range, an
       CAESAR_WEBRTC_PORT: "40004"
       CAESAR_WEBRTC_WORKERS: "4"
     volumes:
-      - ./data-foo:/home/node/.config/caesar
+      - caesar_foo_data:/home/node/.config/caesar
+
+volumes:
+  caesar_foo_data:
 ```
 
-Port math: primary uses `40000-40003` (4 workers), next instance starts at `40004`, then `40008`, etc. `CAESAR_WEBRTC_PORT` must match the base of the published range.
+Port math: primary uses `40000-40002` (3 workers by default), next instance starts at `40004` (room to grow the primary to 4), then `40008`, etc. `CAESAR_WEBRTC_PORT` must match the base of the published range.
 
 `CAESAR_SITE` is per instance and must match the hostname its Caddy block serves. It is the WebAuthn RP ID: leave it out and the extra instance falls back to `localhost`, so hardware 2FA / passkeys fail there while password login still works. Don't reuse the root `.env` value here, that one belongs to the primary.
 
@@ -61,7 +64,7 @@ Caddy handles TLS automatically. No other Caddy config needed. The `4991` here i
 **3. Start the new instance**
 
 ```shell
-docker compose --profile prod up -d caesar-foo
+docker compose up -d caesar-foo
 ```
 
 This starts only the new container. Existing instances keep running.
@@ -69,7 +72,7 @@ This starts only the new container. Existing instances keep running.
 **4. Reload Caddy**
 
 ```shell
-docker compose --profile prod exec caddy caddy reload --config /etc/caddy/Caddyfile
+docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile
 ```
 
 No downtime. Caddy picks up the new site block live.
