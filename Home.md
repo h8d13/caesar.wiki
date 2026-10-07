@@ -10,7 +10,8 @@ git bash docker.io docker-compose
 
 This can be installed on any linux server. Optionally install `sqlite3` and `binutils` for debugging. 
 
-> You can also achieve this with [rootless-docker](https://docs.docker.com/engine/security/rootless/) or `podman` equivalents.
+> You can also achieve this with [rootless-docker](https://docs.docker.com/engine/security/rootless/) or `podman` + `podman-compose`.
+> Rootless (either) can't bind 80/443 by default: `sysctl net.ipv4.ip_unprivileged_port_start=80`.
 
 ## Firewall 
 
@@ -35,7 +36,20 @@ You can test this by `curl -v` this port directly, it should hang at Trying...
 
 ---
 
-## Get the source code
+## Get Caesar
+
+Two ways, same `docker-compose.yaml`:
+
+**Prebuilt image** (no build tools, no clone). Images live at
+[ghcr.io/h8d13/caesar](https://github.com/h8d13/caesar/pkgs/container/caesar):
+`latest` / `x.y.z` for releases, `edge` for master, amd64 + arm64.
+
+```shell
+mkdir caesar && cd caesar
+curl -fsSLO https://raw.githubusercontent.com/h8d13/caesar/master/docker-compose.yaml
+```
+
+**From source** (builds `Dockerfile.prod` locally through `./up.sh`):
 
 ```shell
 git clone --depth 1 https://github.com/h8d13/caesar
@@ -65,7 +79,10 @@ See also [net-buffers](https://github.com/h8d13/caesar/blob/master/scripts/net-b
 
 ## Domains
 
-Caddy: [caddy/Caddyfile](https://github.com/h8d13/caesar/blob/master/caddy/Caddyfile)
+Caddy runs `caddy reverse-proxy` straight from
+[docker-compose.yaml](https://github.com/h8d13/caesar/blob/master/docker-compose.yaml):
+one site, `CAESAR_SITE` to `caesar:CAESAR_PORT`, automatic HTTPS, no config file.
+Anything beyond that: [Custom Caddyfile](#custom-caddyfile).
 
 For further config refer to Caddy documentation: https://caddyserver.com/docs/
 
@@ -78,10 +95,14 @@ www IN A XX.XX.XX.XXX
 
 `CAESAR_SITE` is one canonical host, not a list: it is also the WebAuthn RP ID
 (hardware 2FA / passkeys are bound to it), so the server refuses to boot on a
-value containing a space or a comma. Serve the `www` record by adding its own
-redirect block to `caddy/Caddyfile`:
+value containing a space or a comma. Serve the `www` record with its own
+redirect block in a [Custom Caddyfile](#custom-caddyfile):
 
 ```Caddyfile
+example.com {
+	reverse_proxy caesar:4991
+}
+
 www.example.com {
 	redir https://example.com{uri} 301
 }
@@ -109,9 +130,38 @@ origin.
 
 > Full env var reference: [Configuration](./Configuration).
 
+## Custom Caddyfile
+
+Needed for aliases (`www`), [extra instances](./Multi‐instances) or
+[on-demand TLS](https://github.com/h8d13/caesar/blob/master/caddy/Caddyfile.example).
+Two files at the root, both gitignored so `git pull` never conflicts:
+
+`caddy/Caddyfile`, e.g. the `www` example above. The primary site must match
+`CAESAR_SITE` and proxy to `caesar:<CAESAR_PORT>`.
+
+`docker-compose.override.yaml`, auto-loaded by `docker compose` and
+`podman-compose`:
+
+```yaml
+services:
+  caddy:
+    command: caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+```
+
+Volumes merge with the base file, certs in `caddy_data` stay. Apply with
+`docker compose --profile prod up -d caddy`. Later edits reload live:
+`docker compose --profile prod exec caddy caddy reload --config /etc/caddy/Caddyfile`.
+
 ## Starting the container
 
-Once this is done you can simply run: `./up.sh` this runs the prod variant on port `443`. Access at: `https://yourdomain.ext` or with `www` depending on how you set it up.
+Once this is done you can simply run:
+
+- Prebuilt: `docker compose --profile prod pull && docker compose --profile prod up -d`
+- From source: `./up.sh` (builds, tags the result as `ghcr.io/h8d13/caesar:latest` locally)
+
+This runs the prod variant on port `443`. Access at: `https://yourdomain.ext` or with `www` depending on how you set it up.
 
 Then `docker logs caesar` on first run will give you a unique one-time use UUID.
 
@@ -121,5 +171,7 @@ Go to DevTools > Console: `useToken("UUID")` this sets you as the server owner.
 
 # Keeping it updated
 
-Simply: `./updown.sh && ./up.sh`
+- Prebuilt: `docker compose --profile prod pull && docker compose --profile prod up -d`
+  (pin a release instead of `latest` by setting `image:` on the `caesar` service)
+- From source: `./updown.sh && ./up.sh`
 > Optionally remove the previous docker cache `docker system prune`
