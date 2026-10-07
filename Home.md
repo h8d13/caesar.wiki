@@ -173,5 +173,5 @@ Go to DevTools > Console: `useToken("UUID")` this sets you as the server owner.
 
 - Prebuilt: `docker compose --profile prod pull && docker compose --profile prod up -d`
   (pin a release instead of `latest` by setting `image:` on the `caesar` service)
-- From source: `./updown.sh && ./up.sh`
+- From source: `./up.sh --pull` (add `--clean` for a cold rebuild)
 > Optionally remove the previous docker cache `docker system prune`
