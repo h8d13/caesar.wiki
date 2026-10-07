@@ -43,6 +43,8 @@ Two ways, same `docker-compose.yaml`:
 **Prebuilt image** (no build tools, no clone). Images live at
 [ghcr.io/h8d13/caesar](https://github.com/h8d13/caesar/pkgs/container/caesar):
 `latest` / `x.y.z` for releases, `edge` for master, amd64 + arm64.
+Each build carries a GitHub provenance attestation (commit + workflow run):
+`gh attestation verify oci://ghcr.io/h8d13/caesar:latest --owner h8d13`
 
 ```shell
 mkdir caesar && cd caesar

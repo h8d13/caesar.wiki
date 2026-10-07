@@ -26,9 +26,37 @@ We also have the same setup inside docker through `caesar-dev` profile.
 
 Docker has a variant for `tls internal` on `8443` in case you have another site on `443` and want to test prod build:
 
-> Self-signed cert from its local CA on first start, so https://localhost:8443 works without DNS or a public CA. Browsers will warn on first visit; accept once per browser profile. Can also go to DevTools look out for `alt-svc` to say h3 (HTTP3 working).
+> Self-signed cert from Caddy's local CA, so https://localhost:8443 works without DNS or a public CA. Can also go to DevTools look out for `alt-svc` to say h3 (HTTP3 working).
 
 `./up.sh --prod-dev`
+
+**Trust the local CA once.** Clicking through the warning loads pages, but
+service workers (`sw.js`, push) refuse untrusted certs:
+`SecurityError: Failed to register a ServiceWorker ... SSL certificate error`.
+The CA lives in its own volume, so it survives restarts and the per-run data
+wipe:
+
+```shell
+podman cp caesar-caddy-prod-dev:/data/caddy/pki/authorities/local/root.crt caddy-prod-dev-root.crt
+sudo trust anchor --store caddy-prod-dev-root.crt # p11-kit (Arch, Fedora)
+```
+
+Restart the browser after. `docker` works the same as `podman` here. Undo with
+`sudo trust anchor --remove caddy-prod-dev-root.crt`; removing the volume
+(`down -v`) creates a new CA that needs trusting again.
+
+**Data** lives in the `caesar-prod-dev-data` named volume. Its ownership is
+copied from the image (uid 1000), so rootless podman needs no chown. Podman
+equivalent of `./up.sh --prod-dev`:
+
+```shell
+P="podman-compose -p caesar-prod-dev --profile prod-dev"
+$P down && podman volume rm -f caesar-prod-dev-data
+$P build && $P up
+```
+
+Poke at the data: `podman volume inspect caesar-prod-dev-data` for the path,
+`podman unshare ls -la <path>` to list it as the container sees it.
 
 ---
 
