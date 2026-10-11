@@ -199,27 +199,6 @@ Data volumes are kept. `--force-recreate` because podman-compose leaves a
 running container on its old image when only the pulled tag changed.
 > Optionally remove old images `docker image prune`
 
-## Upgrading from a `./data` install
-
-Older checkouts built locally (`up.sh`) and bind-mounted `./data`. The current
-compose file uses the `caesar_caesar_data` volume instead, so a plain update
-boots an empty instance (`./data` itself is untouched). Copy it over once,
-from the clone, before the first start:
-
-```shell
-docker compose --profile prod down    # with the OLD docker-compose.yaml
-sudo tar czf ~/caesar-data-backup.tgz data
-git pull
-docker compose up --no-start          # pulls the image, creates the volume
-docker run --rm -v "$PWD/data":/src:ro -v caesar_caesar_data:/dst alpine \
-	sh -c 'cp -a /src/. /dst/ && rm -rf /dst/mediasoup && chown -R 1000:1000 /dst'
-docker compose up -d
-```
-
-`data/config.ini` is no longer read: carry any tuned limits over to
-`./config.ini` (mounted read-only, see [Configuration](./Configuration)).
-`mediasoup/` is dropped, the worker now ships in the image.
-
 # Running your own build
 
 Test the checkout first with [prod-dev](./Dev#prod-dev-testing). To deploy it,
