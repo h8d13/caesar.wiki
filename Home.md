@@ -206,7 +206,9 @@ running container on its old image when only the pulled tag changed.
 # Running your own build
 
 Test the checkout first with [prod-dev](./Dev#prod-dev-testing). To deploy it,
-build the image under a tag of your choice and point `CAESAR_IMAGE_TAG` at it:
+build the image under a tag of your choice and point `CAESAR_IMAGE_TAG` at it.
+Building needs BuildKit: with docker, install the buildx plugin
+(`docker-buildx` / `docker-buildx-plugin`); podman needs nothing extra.
 
 ```shell
 docker build -f Dockerfile.prod -t ghcr.io/h8d13/caesar:local \

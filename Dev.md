@@ -8,6 +8,12 @@ no node, no pnpm. `compose.dev.yaml` bind-mounts the checkout and runs Vite
 docker compose -f compose.dev.yaml up --build
 ```
 
+> Building needs BuildKit (`Dockerfile.dev` and `Dockerfile.prod` use
+> `COPY --chmod` and cache mounts). Docker only uses it with the buildx plugin
+> installed (`docker-buildx` on Arch, `docker-buildx-plugin` on Debian/Ubuntu);
+> without it the build falls back to the classic builder and fails with
+> `the --chmod option requires BuildKit`. Podman builds them natively.
+
 http://localhost:5173, then `useToken("dev")` in the DevTools console. Edits on
 the host hot-reload: Vite HMR for the client, `tsx watch` restarts the server.
 Ports are published on host loopback only (5173, 4991, 40000 tcp+udp).
@@ -50,9 +56,9 @@ so overlapping packages resolve to a single copy. `catalogMode: strict` makes
 
 ## Prod-dev testing
 
-`compose.prod-dev.yaml` builds the checkout with `Dockerfile.prod` and serves it
-on https://localhost:8443 (own project, ports and container names, so it runs
-next to a real prod stack):
+`compose.prod-dev.yaml` builds the checkout with `Dockerfile.prod` (BuildKit,
+see [Setting up dev](#setting-up-dev)) and serves it on https://localhost:8443
+(own project, ports and container names, so it runs next to a real prod stack):
 
 ```shell
 docker compose -f compose.prod-dev.yaml up --build
