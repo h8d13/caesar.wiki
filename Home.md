@@ -52,7 +52,7 @@ One file, no clone, no build tools:
 ```shell
 mkdir caesar && cd caesar
 curl -fsSLO https://raw.githubusercontent.com/h8d13/caesar/master/docker-compose.yaml
-curl -fsSL -o .env https://raw.githubusercontent.com/h8d13/caesar/master/.env.example
+curl -fsSL -o .env https://raw.githubusercontent.com/h8d13/caesar/master/env.example
 curl -fsSLO https://raw.githubusercontent.com/h8d13/caesar/master/config.ini
 ```
 
@@ -61,10 +61,16 @@ defaults, see [Configuration](./Configuration).
 
 It runs the published image from
 [ghcr.io/h8d13/caesar](https://github.com/h8d13/caesar/pkgs/container/caesar)
-(amd64 + arm64). Pick the tag with `CAESAR_IMAGE_TAG` in `.env`: `latest`
-(default, newest release), `x.y.z` to pin, `edge` for master. Each build carries
-a GitHub provenance attestation (commit + workflow run):
-`gh attestation verify oci://ghcr.io/h8d13/caesar:latest --owner h8d13`
+(amd64 + arm64). Pick the tag with `CAESAR_IMAGE_TAG` in `.env`:
+
+| tag | published on | |
+|---|---|---|
+| `edge` | every push to master | default until the first release |
+| `sha-<short>` | every build | pin an exact commit |
+| `latest`, `x.y`, `x.y.z` | `v*` git tag | releases, none published yet |
+
+Each build carries a GitHub provenance attestation (commit + workflow run):
+`gh attestation verify oci://ghcr.io/h8d13/caesar:edge --owner h8d13`
 
 Data lives in named volumes (`caesar_caesar_data`, caddy certs in
 `caesar_caddy_data`), owned by the container's user whatever the engine:
@@ -192,6 +198,27 @@ docker compose pull && docker compose up -d --force-recreate
 Data volumes are kept. `--force-recreate` because podman-compose leaves a
 running container on its old image when only the pulled tag changed.
 > Optionally remove old images `docker image prune`
+
+## Upgrading from a `./data` install
+
+Older checkouts built locally (`up.sh`) and bind-mounted `./data`. The current
+compose file uses the `caesar_caesar_data` volume instead, so a plain update
+boots an empty instance (`./data` itself is untouched). Copy it over once,
+from the clone, before the first start:
+
+```shell
+docker compose --profile prod down    # with the OLD docker-compose.yaml
+sudo tar czf ~/caesar-data-backup.tgz data
+git pull
+docker compose up --no-start          # pulls the image, creates the volume
+docker run --rm -v "$PWD/data":/src:ro -v caesar_caesar_data:/dst alpine \
+	sh -c 'cp -a /src/. /dst/ && rm -rf /dst/mediasoup && chown -R 1000:1000 /dst'
+docker compose up -d
+```
+
+`data/config.ini` is no longer read: carry any tuned limits over to
+`./config.ini` (mounted read-only, see [Configuration](./Configuration)).
+`mediasoup/` is dropped, the worker now ships in the image.
 
 # Running your own build
 

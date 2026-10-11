@@ -13,7 +13,7 @@ No key lives in both. Set ports, debug, WebRTC and the user cap via env; tune th
 
 | Variable | Default | Range / values | What it does |
 |---|---|---|---|
-| `CAESAR_IMAGE_TAG` | `latest` | `latest`, `x.y.z`, `edge`, or a local tag | Compose only: which `ghcr.io/h8d13/caesar` image the `caesar` service runs. Pin a release with `x.y.z`, follow master with `edge`, or run your own build (see [Home](./Home#running-your-own-build)). |
+| `CAESAR_IMAGE_TAG` | `edge` | `edge`, `sha-<short>`, `latest`, `x.y`, `x.y.z`, or a local tag | Compose only: which `ghcr.io/h8d13/caesar` image the `caesar` service runs. Follow master with `edge`, pin a commit with `sha-<short>`, a release with `x.y.z` (none published yet), or run your own build (see [Home](./Home#running-your-own-build)). |
 | `CAESAR_SITE` | `localhost` | single hostname (`:port` for `prod-dev` only) | Public host the instance answers on. Read by both containers: Caddy site address, and the server's WebAuthn RP ID + expected origin. Single host only, the server throws at boot on a space/comma value (see [Caddy vs app](#caddy-vs-app-who-reads-what)). |
 | `CAESAR_PORT` | `4991` | positive integer | Internal HTTP port the server listens on (behind Caddy). `docker-compose.yaml` feeds the same value to Caddy's `--to caesar:<port>`, so both sides move together. |
 | `CAESAR_MAX_REQUEST_BODY_BYTES` | `65536` (64 KiB) | positive integer (bytes) | Hard cap on buffered request bodies (`/login`, `/login-2fa`). Caps memory an unauthenticated peer can make the server hold before auth or rate limiting runs. Uploads have their own path and limits. |

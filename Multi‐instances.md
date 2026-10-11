@@ -22,7 +22,7 @@ Copy the `caesar` prod block. Change the container name, bump the port range, an
 
 ```yaml
   caesar-foo:
-    image: ghcr.io/h8d13/caesar:${CAESAR_IMAGE_TAG:-latest}
+    image: ghcr.io/h8d13/caesar:${CAESAR_IMAGE_TAG:-edge}
     container_name: caesar-foo
     restart: unless-stopped
     stop_grace_period: 2s
