@@ -8,7 +8,7 @@ Any linux server (amd64 or arm64) with one of:
 
 | engine | packages |
 |---|---|
-| Docker | `docker` + compose plugin (`docker compose`) |
+| Docker | `docker`, `docker-buildx` + compose plugin (`docker compose`) |
 | Podman, rootless | `podman` `podman-compose` |
 
 Commands below use `docker compose`; with podman swap in `podman-compose`, the
