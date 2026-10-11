@@ -195,6 +195,10 @@ Go to DevTools > Console: `useToken("UUID")` this sets you as the server owner.
 docker compose pull && docker compose up -d --force-recreate
 ```
 
+`up -d` alone never re-pulls a tag it already has, and `edge` / `latest` move
+with every publish: skip the `pull` and the old build keeps running. The
+version shown in the app is the commit the image was built from.
+
 Data volumes are kept. `--force-recreate` because podman-compose leaves a
 running container on its old image when only the pulled tag changed.
 > Optionally remove old images `docker image prune`
