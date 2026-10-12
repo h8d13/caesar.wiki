@@ -159,6 +159,8 @@ Needed for aliases (`www`), [extra instances](./Multi‐instances) or
 [on-demand TLS](https://github.com/h8d13/caesar/blob/master/caddy/Caddyfile.example).
 Two files next to `docker-compose.yaml` (gitignored if you run from a clone):
 
+Can also use `tls internal` for quick tests.
+
 `caddy/Caddyfile`, e.g. the `www` example above. The primary site must match
 `CAESAR_SITE` and proxy to `caesar:<CAESAR_PORT>`.
 
