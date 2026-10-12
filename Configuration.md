@@ -87,7 +87,7 @@ allowlist). `CAESAR_SITE` is not a CORS setting.
 ## Where to set them
 
 - **Prod (single instance)**: `.env` next to `docker-compose.yaml`, start from
-  [.env.example](https://github.com/h8d13/caesar/blob/master/.env.example).
+  [env.example](https://github.com/h8d13/caesar/blob/master/env.example).
   Every variable in it reaches the server (`env_file`), and compose also uses it
   for `CAESAR_SITE` / `CAESAR_PORT` on the Caddy side. Apply with `docker compose up -d`.
 - **Prod (multi-instance)**: per-service `environment:` block in `docker-compose.override.yaml` (see [Multi-instances](./Multi‐instances)).
