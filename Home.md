@@ -8,7 +8,7 @@ Any linux server (amd64 or arm64) with one of:
 
 | engine | packages |
 |---|---|
-| Docker | `docker`, `docker-buildx` + compose plugin (`docker compose`) |
+| Docker | `docker`, + compose plugin (`docker compose`) |
 | Podman, rootless | `podman` `podman-compose` |
 
 Commands below use `docker compose`; with podman swap in `podman-compose`, the
@@ -210,4 +210,5 @@ running container on its old image when only the pulled tag changed.
 
 # Running your own build
 
+Additional dep: `docker-buildx`
 Test the checkout first with [prod-dev](./Dev#prod-dev-testing).
