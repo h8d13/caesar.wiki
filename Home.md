@@ -59,14 +59,12 @@ Pick the tag with `CAESAR_IMAGE_TAG` in `.env`:
 |---|---|---|
 | `edge` | every push to master | default until the first release |
 | `sha-<short>` | every build | pin an exact commit |
-| `latest`, `x.y`, `x.y.z` | `v*` git tag | releases, none published yet |
 
 Each build carries a GitHub provenance attestation (commit + workflow run):
 `gh attestation verify oci://ghcr.io/h8d13/caesar:edge --owner h8d13`
 
 Data lives in named volumes (`caesar_caesar_data`, caddy certs in
-`caesar_caddy_data`), owned by the container's user whatever the engine:
-no `chown`, nothing to create on the host.
+`caesar_caddy_data`), owned by the container's user.
 
 ## Wiring up to Caesar
 
