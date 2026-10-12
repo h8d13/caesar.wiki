@@ -56,7 +56,9 @@ defaults, see [Configuration](./Configuration).
 
 It runs the published image from
 [ghcr.io/h8d13/caesar](https://github.com/h8d13/caesar/pkgs/container/caesar)
-(amd64 + arm64). Pick the tag with `CAESAR_IMAGE_TAG` in `.env`:
+(amd64 + arm64). 
+
+Pick the tag with `CAESAR_IMAGE_TAG` in `.env`:
 
 | tag | published on | |
 |---|---|---|
@@ -70,6 +72,24 @@ Each build carries a GitHub provenance attestation (commit + workflow run):
 Data lives in named volumes (`caesar_caesar_data`, caddy certs in
 `caesar_caddy_data`), owned by the container's user whatever the engine:
 no `chown`, nothing to create on the host.
+
+## Wiring up to Caesar
+
+Set `CAESAR_SITE` in `.env` (the rest of the file is optional knobs with
+their defaults):
+
+```shell
+CAESAR_SITE=sub.example.com
+```
+> Compose reads `.env` from the directory of `docker-compose.yaml` automatically, and passes every variable in it to the server.
+
+It can be domains, IPs directly, Tailscale nodes, whatever. One host, no port:
+the port belongs to Caddy, which publishes 80/443 (`host:port` only works for
+[prod-dev](./Dev#prod-dev-testing) on `:8443`).
+
+Both containers read it, for different reasons: Caddy as the site address (cert
+name + which `Host` it answers), the server as the WebAuthn RP ID and expected
+origin.
 
 ---
 
@@ -125,24 +145,6 @@ www.example.com {
 
 Both records then work, certs are issued for both, and the RP ID stays
 `example.com`. Skip the `www` A record if you don't want the alias.
-
-## Wiring up to Caesar
-
-Set `CAESAR_SITE` in `.env` (the rest of the file is optional knobs with
-their defaults):
-
-```shell
-CAESAR_SITE=sub.example.com
-```
-> Compose reads `.env` from the directory of `docker-compose.yaml` automatically, and passes every variable in it to the server.
-
-It can be domains, IPs directly, Tailscale nodes, whatever. One host, no port:
-the port belongs to Caddy, which publishes 80/443 (`host:port` only works for
-[prod-dev](./Dev#prod-dev-testing) on `:8443`).
-
-Both containers read it, for different reasons: Caddy as the site address (cert
-name + which `Host` it answers), the server as the WebAuthn RP ID and expected
-origin.
 
 > Full env var reference: [Configuration](./Configuration).
 
@@ -202,15 +204,3 @@ running container on its old image when only the pulled tag changed.
 
 Test the checkout first with [prod-dev](./Dev#prod-dev-testing). To deploy it,
 build the image under a tag of your choice and point `CAESAR_IMAGE_TAG` at it.
-Building needs BuildKit: with docker, install the buildx plugin
-(`docker-buildx` / `docker-buildx-plugin`); podman needs nothing extra.
-
-```shell
-docker build -f Dockerfile.prod -t ghcr.io/h8d13/caesar:local \
-	--build-arg CAESAR_BUILD_VERSION=$(git rev-parse --short HEAD) .
-echo 'CAESAR_IMAGE_TAG=local' >> .env
-docker compose up -d --force-recreate
-```
-
-Forks get their own `ghcr.io/<you>/caesar` from the Image workflow on push;
-change `image:` accordingly.
