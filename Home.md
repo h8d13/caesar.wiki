@@ -15,12 +15,7 @@ Commands below use `docker compose`; with podman swap in `podman-compose`, the
 rest is identical. Optionally install `sqlite3` and `binutils` for debugging.
 
 Rootless (podman or [rootless-docker](https://docs.docker.com/engine/security/rootless/))
-can't bind 80/443 by default. Allow it once, persisted across reboots:
-
-```shell
-echo 'net.ipv4.ip_unprivileged_port_start=80' | sudo tee /etc/sysctl.d/90-caesar.conf
-sudo sysctl --system
-```
+can't bind 80/443 by default.
 
 ## Firewall
 
@@ -90,6 +85,16 @@ the port belongs to Caddy, which publishes 80/443 (`host:port` only works for
 Both containers read it, for different reasons: Caddy as the site address (cert
 name + which `Host` it answers), the server as the WebAuthn RP ID and expected
 origin.
+
+To set these easily you can:
+
+## Quickstart testing locally
+
+```shell
+echo "CAESAR_SITE=localhost" >> .env
+echo "CAESAR_IMAGE_TAG=edge" >> .env
+docker compose -f compose.prod-dev.yaml up --build
+```
 
 ---
 
