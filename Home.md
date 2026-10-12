@@ -47,13 +47,8 @@ You can test this by `curl -v` this port directly, it should hang at Trying...
 
 ## Get Caesar
 
-One file, no clone, no build tools:
-
 ```shell
-mkdir caesar && cd caesar
-curl -fsSLO https://raw.githubusercontent.com/h8d13/caesar/master/docker-compose.yaml
-curl -fsSL -o .env https://raw.githubusercontent.com/h8d13/caesar/master/env.example
-curl -fsSLO https://raw.githubusercontent.com/h8d13/caesar/master/config.ini
+git clone <url> && cd caesar
 ```
 
 `.env` holds deploy settings, `config.ini` the rate limits; both ship with
