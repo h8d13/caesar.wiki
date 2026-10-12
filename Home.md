@@ -180,6 +180,7 @@ Volumes merge with the base file, certs in `caddy_data` stay. Apply with
 ## Starting the container
 
 ```shell
+# prod build
 docker compose up -d
 ```
 
@@ -207,5 +208,4 @@ running container on its old image when only the pulled tag changed.
 
 # Running your own build
 
-Test the checkout first with [prod-dev](./Dev#prod-dev-testing). To deploy it,
-build the image under a tag of your choice and point `CAESAR_IMAGE_TAG` at it.
+Test the checkout first with [prod-dev](./Dev#prod-dev-testing).
