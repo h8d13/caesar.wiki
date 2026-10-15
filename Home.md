@@ -4,7 +4,7 @@ It is very simple really:
 
 # Prerequisites:
 
-Any linux server (amd64 or arm64) with one of:
+Any linux server (`x86_64` or `ARM`) with one of:
 
 | engine | packages |
 |---|---|
