@@ -87,26 +87,3 @@ Restart the browser after. Undo with
 (`down -v`) creates a new CA that needs trusting again.
 
 With podman: `podman-compose` / `podman cp` instead, everything else is the same.
-
----
-
-## Stack
-
-[tRPC](https://trpc.io/)
-[Mediasoup](https://mediasoup.org/)
-[Drizzle ORM](https://orm.drizzle.team/)
-[React](https://react.dev/)
-[Radix UI](https://www.radix-ui.com/)
-[ShadCN UI](https://ui.shadcn.com/)
-[Tailwind CSS](https://tailwindcss.com/)
-
----
-
-## Pre-commit
-
-[.pre-commit-config.yaml](https://github.com/h8d13/caesar/blob/master/.pre-commit-config.yaml)
-runs host-side file checks only (yaml/json syntax, merge markers, large files,
-symlinks): `pre-commit install` once. Formatting needs node, so it runs in the
-dev container (`pnpm format`, part of `pnpm magic`) and CI enforces it with
-`format:check`.
-
