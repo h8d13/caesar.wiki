@@ -111,7 +111,7 @@ Each mediasoup worker gets one port. Defaults fit a cheap 4 vCPUs server:
 > Note: one vCPU left free, you could also try 4.
 > More workers: raise `CAESAR_WEBRTC_WORKERS` and widen that range to match (your hardware becomes the limit).
 
-See also [net-buffers](https://github.com/h8d13/caesar/blob/master/scripts/net-buffers.sh) helper. This increases memory for media-soup in case you plan to run multiple screen-share/webcams at the same time.
+See also the [server-helpers](https://github.com/h8d13/caesar/blob/master/scripts/server-helpers.sh) script: one-time host tweaks, like bigger network buffers for lots of screen shares/webcams at once, and capped log sizes.
 
 ---
 
