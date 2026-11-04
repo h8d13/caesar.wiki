@@ -6,4 +6,4 @@ Why `caesar`
 - Your data. No analytics.
 - Self-hosted but scaleable.
 
-See our [Setup](./Setup) guide.
+See our [Guide](./Guide) setup walk-through.
