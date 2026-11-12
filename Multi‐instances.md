@@ -1,17 +1,19 @@
 ## Subdomain wildcard
 
-Set up a wildcard DNS record so subdomains like `foo.bar.com` and `baz.bar.com` all point to the same server:
+Optional. A wildcard DNS record makes subdomains like `foo.bar.com` and `baz.bar.com` all point to the same server:
 
 ```
 * IN A XX.XX.XX.XXX
 ```
+
+It only saves you one DNS record per instance; plain `foo IN A ...` records work the same. With the wildcard every possible label resolves to your server, so never pair it with a Caddy rule that issues certificates for any `*.bar.com` name: list the names you serve (site blocks as below, or the enumerated `ask` check of on-demand TLS, see [Handling unknown subdomains](#handling-unknown-subdomains)).
 
 ---
 
 ## Adding an instance
 
 Each instance needs its own port range (one port per mediasoup worker), its own data directory, and a Caddy site block.
-Site blocks mean a [Custom Caddyfile](./Home#custom-caddyfile): set that up first.
+Site blocks mean a [Custom Caddyfile](./Guide#custom-caddyfile): set that up first.
 
 **1. Add the service to `docker-compose.override.yaml`**
 
@@ -26,6 +28,12 @@ Copy the `caesar` prod block. Change the container name, bump the port range, an
     container_name: caesar-foo
     restart: unless-stopped
     stop_grace_period: 2s
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 2g
+    pids_limit: 512
     ports:
       - "40004-40007:40004-40007/tcp"
       - "40004-40007:40004-40007/udp"
@@ -81,4 +89,9 @@ No downtime. Caddy picks up the new site block live.
 
 ## Handling unknown subdomains
 
-[Multi-domain redirect](https://github.com/h8d13/caesar/blob/master/caddy/Caddyfile.example)
+[Multi-domain redirect](https://github.com/h8d13/caesar/blob/master/caddy/Caddyfile.example):
+on-demand TLS for alias names that redirect to the main host. Its `ask` check
+lists the allowed names one by one. Keep it that way: a check that accepts any
+`*.example.com` label, together with the wildcard record above, lets anyone
+make your server order an unlimited number of certificates (one per random
+label) until the CA rate-limits your domain.
