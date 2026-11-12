@@ -28,10 +28,9 @@ What has to be reachable from the internet:
 | 443 | tcp + udp | caddy: https, and HTTP/3 (QUIC) on udp |
 | 40000-40002 | tcp + udp | voice/video, one port per mediasoup worker (`CAESAR_WEBRTC_WORKERS`, default 3) |
 
-Recommended: keep your VPS provider's firewall and open exactly those, if it can
-pass them. A lot of cheap providers cannot allow UDP 443 (HTTP/3) or a UDP range
-(voice): only then disable it, and read the note below first, because what
-replaces it depends on the engine.
+Keep your VPS provider's firewall and open exactly those. Many cheap providers
+cannot allow UDP 443 (HTTP/3) or a UDP range (voice): only then disable it,
+and read the note below first.
 
 Then `ufw` on the host:
 
@@ -46,13 +45,15 @@ ufw allow 40000:40002/udp
 ufw enable && ufw status
 ```
 
-> Note: which firewall actually covers the published ports depends on the engine.
-> - Rootful `docker` (the default install) publishes ports through its own `iptables` chain, which is evaluated before `ufw`. `ufw` then only covers what runs on the host itself (sshd, accidental listeners); it neither blocks nor needs to allow anything compose publishes. Without a provider firewall the `ports:` blocks of `docker-compose.yaml` alone decide what the internet reaches: 80, 443 and the voice range, nothing else. Publish an extra port there and it is public, whatever `ufw status` says.
-> - Rootless `podman` (and rootless docker) publish through a userspace forwarder (regular host sockets), so `ufw` does apply: without the two voice rules above calls connect to nothing.
+> Note: which firewall covers the published ports depends on the engine.
+> - Rootful `docker` (the default install) publishes ports through its own `iptables` chain, evaluated before `ufw`. `ufw` only covers what runs on the host itself (sshd, accidental listeners). Without a provider firewall, the `ports:` blocks of `docker-compose.yaml` alone decide what is public: 80, 443 and the voice range. Any port you add there is public, whatever `ufw status` says.
+> - Rootless `podman` (and rootless docker) publish through a userspace forwarder (regular host sockets), so `ufw` applies: without the two voice rules above, calls do not connect.
 
-The catch is to not expose the `CAESAR_PORT: "4991"`: it is only reached through `caddy`, inside the compose network.
+Do not expose `CAESAR_PORT` (`4991`): only `caddy` reaches it, inside the compose network.
 
-You can test this by `curl -v` this port directly from another machine, it should hang at Trying... (or be refused). That is because `4991` is in no `ports:` block, not because of `ufw`: it stays closed with the firewall off too.
+To test, `curl -v` that port from another machine: it should hang at `Trying...` or be refused. That is because `4991` is in no `ports:` block, not because of `ufw`.
+
+You can also do the same with any firewall equivalent: `firewalld` ...
 
 ---
 
@@ -77,7 +78,7 @@ Pick the tag with `CAESAR_IMAGE_TAG` in `.env`:
 | `sha-<short>` | every build | pin an exact commit |
 
 Each build carries a GitHub provenance attestation (commit + workflow run).
-Check that the image came from this repo's image workflow, built from master:
+To verify the image was built from master by this repo's image workflow:
 
 ```shell
 gh attestation verify oci://ghcr.io/h8d13/caesar:edge \
@@ -86,7 +87,7 @@ gh attestation verify oci://ghcr.io/h8d13/caesar:edge \
   --source-ref refs/heads/master
 ```
 
-> `--owner h8d13` alone would accept an attestation from any workflow of any repo of that account. Same command for a `sha-<short>` tag; it prints the commit the image was built from. Needs the [gh CLI](https://cli.github.com/manual/gh_attestation_verify), any machine will do.
+> `--owner h8d13` alone would accept any workflow in any repo of that account. The same command works for a `sha-<short>` tag and prints the source commit. Needs the [gh CLI](https://cli.github.com/manual/gh_attestation_verify), on any machine.
 
 Data lives in named volumes (`caesar_caesar_data`, caddy certs in
 `caesar_caddy_data`), owned by the container's user.
@@ -137,11 +138,10 @@ Each mediasoup worker gets one port. Defaults fit a cheap 4 vCPUs server:
 > More workers: raise `CAESAR_WEBRTC_WORKERS` and widen that range to match (your hardware becomes the limit).
 > Fewer than 4 vCPUs: lower `CAESAR_WEBRTC_WORKERS` (vCPUs minus one, at least 1).
 
-The `caesar` container is capped so a runaway server cannot starve the host
-(sshd, caddy): 2 GiB of memory (`CAESAR_MEM_LIMIT`), 512 processes/threads, and
-logs rotated at 5 x 10 MB per container. On a 1-2 GB VPS set `CAESAR_MEM_LIMIT`
-to about RAM minus 512m. No CPU cap by default (`CAESAR_CPUS=0`): Docker
-refuses to start a container that asks for more CPUs than the host has. See
+The `caesar` container is capped so it cannot starve the host (sshd, caddy):
+2 GiB of memory (`CAESAR_MEM_LIMIT`), 512 processes/threads, logs rotated at
+5 x 10 MB. On a 1-2 GB VPS set `CAESAR_MEM_LIMIT` to RAM minus 512m. CPU is
+uncapped by default (`CAESAR_CPUS=0`). See
 [Configuration](./Configuration#operator-knobs).
 
 See also the [server-helpers](https://github.com/h8d13/caesar/blob/master/scripts/server-helpers.sh) script: one-time host tweaks, like bigger network buffers for lots of screen shares/webcams at once, and capped log sizes.
@@ -225,11 +225,10 @@ Login through the main entry page: First user is always allowed without an invit
 
 Go to DevTools > Console: `useToken("UUID")` this sets you as the server owner.
 
-Do both right after the first start: the first signup needs no invite, so
-until you made yours anyone who finds the page can take it (an account, not
-Owner: that needs the token from your log). The token only works while the
-server has no Owner. Once you claimed it, it is refused, so an old log line is
-harmless; it works again only if the server ever ends up with no Owner at all.
+Do both right after the first start: until you sign up, anyone who finds the
+page can take the invite-free first account (not Owner, that needs the token
+from your log). The token only works while the server has no Owner, so an old
+log line is harmless once you have claimed it.
 
 # Keeping it updated
 

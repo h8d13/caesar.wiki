@@ -6,7 +6,7 @@ Optional. A wildcard DNS record makes subdomains like `foo.bar.com` and `baz.bar
 * IN A XX.XX.XX.XXX
 ```
 
-It only saves you one DNS record per instance; plain `foo IN A ...` records work the same. With the wildcard every possible label resolves to your server, so never pair it with a Caddy rule that issues certificates for any `*.bar.com` name: list the names you serve (site blocks as below, or the enumerated `ask` check of on-demand TLS, see [Handling unknown subdomains](#handling-unknown-subdomains)).
+It only saves one DNS record per instance; plain `foo IN A ...` records work the same. With a wildcard every label resolves to your server, so never pair it with a Caddy rule that issues certificates for any `*.bar.com` name. List the names you serve: site blocks as below, or the `ask` check of on-demand TLS (see [Handling unknown subdomains](#handling-unknown-subdomains)).
 
 ---
 
@@ -91,7 +91,7 @@ No downtime. Caddy picks up the new site block live.
 
 [Multi-domain redirect](https://github.com/h8d13/caesar/blob/master/caddy/Caddyfile.example):
 on-demand TLS for alias names that redirect to the main host. Its `ask` check
-lists the allowed names one by one. Keep it that way: a check that accepts any
-`*.example.com` label, together with the wildcard record above, lets anyone
-make your server order an unlimited number of certificates (one per random
-label) until the CA rate-limits your domain.
+lists the allowed names one by one; keep it that way. With the wildcard record
+above, a check that accepts any `*.example.com` label lets anyone make your
+server order certificates for random labels until the CA rate-limits your
+domain.

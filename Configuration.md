@@ -13,10 +13,10 @@ No key lives in both. Set ports, debug, WebRTC and the user cap via env; tune th
 
 | Variable | Default | Range / values | What it does |
 |---|---|---|---|
-| `CAESAR_IMAGE_TAG` | `edge` | `edge`, `sha-<short>`, `latest`, `x.y`, `x.y.z`, or a local tag | Compose only: which `ghcr.io/h8d13/caesar` image the `caesar` service runs. Follow master with `edge`, pin a commit with `sha-<short>`, a release with `x.y.z` (none published yet), or run your own build (see [Home](./Guide#running-your-own-build)). |
+| `CAESAR_IMAGE_TAG` | `edge` | `edge`, `sha-<short>`, `latest`, `x.y`, `x.y.z`, or a local tag | Compose only: which `ghcr.io/h8d13/caesar` image the `caesar` service runs. Follow master with `edge`, pin a commit with `sha-<short>`, a release with `x.y.z` (none published yet), or run your own build (see [Guide](./Guide#running-your-own-build)). |
 | `CAESAR_SITE` | `localhost` | single hostname (`:port` for `prod-dev` only) | Public host the instance answers on. Read by both containers: Caddy site address, and the server's WebAuthn RP ID + expected origin. Single host only, the server throws at boot on a space/comma value (see [Caddy vs app](#caddy-vs-app-who-reads-what)). |
-| `CAESAR_MEM_LIMIT` | `2g` | size (`768m`, `1g`, ...) | Compose only: memory cap of the `caesar` container (Node + mediasoup workers + 64 MiB per login being hashed). Above it the kernel kills the container and compose restarts it. On a 1-2 GB VPS set about RAM minus 512m; raise it on a busy voice server. |
-| `CAESAR_CPUS` | `0` (no cap) | number, at most the host's vCPUs | Compose only: CPU cap of the `caesar` container. Docker refuses to start a container asking for more CPUs than the host has, hence no cap by default. Rootless podman needs the `cpu` cgroup controller delegated for a non-zero value. |
+| `CAESAR_MEM_LIMIT` | `2g` | size (`768m`, `1g`, ...) | Compose only: memory cap of the `caesar` container (Node, mediasoup workers, 64 MiB per login being hashed). Past it the container is killed and restarted. On a 1-2 GB VPS use RAM minus 512m; raise it for a busy voice server. |
+| `CAESAR_CPUS` | `0` (no cap) | number, at most the host's vCPUs | Compose only: CPU cap of the `caesar` container. Uncapped by default because Docker refuses to start a container asking for more CPUs than the host has. A non-zero value on rootless podman needs the `cpu` cgroup controller delegated. |
 | `CAESAR_PORT` | `4991` | positive integer | Internal HTTP port the server listens on (behind Caddy). `docker-compose.yaml` feeds the same value to Caddy's `--to caesar:<port>`, so both sides move together. |
 | `CAESAR_MAX_REQUEST_BODY_BYTES` | `65536` (64 KiB) | positive integer (bytes) | Hard cap on buffered request bodies (`/login`, `/login-2fa`). Caps memory an unauthenticated peer can make the server hold before auth or rate limiting runs. Uploads have their own path and limits. |
 | `CAESAR_DEBUG` | `false` in prod, `true` in dev | boolean | Verbose server logs. |
@@ -27,53 +27,52 @@ No key lives in both. Set ports, debug, WebRTC and the user cap via env; tune th
 | `CAESAR_WEBRTC_MAX_BITRATE` | `30000000` (30 Mbps) | positive integer (bps) | Per-user transport cap (sum of inbound + outbound across that user's mic/cam/screenshare). Applied via `setMaxIncomingBitrate` / `setMaxOutgoingBitrate`. |
 | `CAESAR_WEBRTC_LOG_LEVEL` | `warn` in prod, `debug` in dev | `debug`, `warn`, `error`, `none` | Mediasoup worker log verbosity. |
 | `CAESAR_WEBAUTHN_RPNAME` | `Caesar` | string | 2FA hardware keys. Display name shown in browser 2FA prompts. |
-| `CAESAR_TRUSTED_PROXY_HOPS` | `1` | non-negative integer | Reverse proxies in front of the app. Client IP (for rate limiting + audit) is the Nth `X-Forwarded-For` from the right. `1` matches the bundled Caddy; `0` = exposed directly (trust socket peer only). Behind a CDN read [Behind a CDN](#behind-a-cdn-client-ip) before touching it. |
-| `CAESAR_TRUSTED_CLIENT_IP_HEADER` | empty | header name | Single-value real-IP header to trust for CDN setups (e.g. `cf-connecting-ip` behind Cloudflare). Overrides `CAESAR_TRUSTED_PROXY_HOPS`. Empty = don't trust such headers (spoofable). **Only safe when nothing but the CDN can reach ports 80/443 of this server**, see [Behind a CDN](#behind-a-cdn-client-ip). |
+| `CAESAR_TRUSTED_PROXY_HOPS` | `1` | non-negative integer | Reverse proxies in front of the app. Client IP (for rate limiting + audit) is the Nth `X-Forwarded-For` from the right. `1` matches the bundled Caddy; `0` = exposed directly (trust socket peer only). With a CDN in front, read [Behind a CDN](#behind-a-cdn-client-ip) first. |
+| `CAESAR_TRUSTED_CLIENT_IP_HEADER` | empty | header name | Single-value real-IP header to trust for CDN setups (e.g. `cf-connecting-ip` behind Cloudflare). Overrides `CAESAR_TRUSTED_PROXY_HOPS`. Empty = don't trust such headers (spoofable). **Only safe if nothing but the CDN can reach 80/443**, see [Behind a CDN](#behind-a-cdn-client-ip). |
 
-The `caesar` container also runs with a fixed `pids_limit: 512`, no
-capabilities, `no-new-privileges`, and rotated logs (5 x 10 MB, both
-containers); those are plain values in `docker-compose.yaml`, change them in
-`docker-compose.override.yaml` if you must.
+The `caesar` container also runs with `pids_limit: 512`, no capabilities,
+`no-new-privileges` and rotated logs (5 x 10 MB, both containers). These are
+fixed in `docker-compose.yaml`; override them in
+`docker-compose.override.yaml`.
 
 ---
 
 ## Behind a CDN: client IP
 
-The client IP feeds every per-IP rate limit, the login lockout and the audit
-log. Without a CDN leave both variables alone: Caddy is the first server
-clients connect to, it ignores any `X-Forwarded-For` they send and sets it to
-the address it saw, and `CAESAR_TRUSTED_PROXY_HOPS=1` reads exactly that.
+The client IP feeds the per-IP rate limits, the login lockout and the audit
+log.
 
-Behind a CDN (Cloudflare proxy, ...) Caddy's peer is the CDN edge, and there
-are two ways to get the real client back. Both have a condition; skip it and
-the setup is worse than having no CDN.
+No CDN: leave both variables alone. Caddy overwrites any client-sent
+`X-Forwarded-For` with the address it saw, and `CAESAR_TRUSTED_PROXY_HOPS=1`
+reads that.
+
+With a CDN (Cloudflare proxy, ...) Caddy's peer is the CDN edge. There are two
+ways to get the real client back, each with a condition. Skip the condition
+and you are worse off than with no CDN.
 
 **`CAESAR_TRUSTED_CLIENT_IP_HEADER=cf-connecting-ip`** (or your CDN's header).
-Caddy passes request headers it does not know through to the server untouched,
-and `docker-compose.yaml` publishes 80/443 to the whole internet. Anyone who
-connects to the server's own IP instead of going through the CDN can send that
-header themselves and choose a new IP on every request: no rate limit and no
-login lockout applies to them, and the audit log records whatever they typed.
-The server's IP is not a secret either: it is announced to every voice user in
-the WebRTC ICE candidates (`CAESAR_WEBRTC_ANNOUNCED_ADDRESS`, or what
-`CAESAR_SITE` resolves to).
+Caddy forwards unknown request headers untouched, and `docker-compose.yaml`
+publishes 80/443 to the internet. Anyone connecting to the server's IP
+directly can set that header and pick a new IP per request: no rate limit, no
+login lockout, and a forged audit log. The server's IP is not secret: voice
+users get it in the WebRTC ICE candidates (`CAESAR_WEBRTC_ANNOUNCED_ADDRESS`,
+or what `CAESAR_SITE` resolves to).
 
-Requirement: firewall the origin so that **only the CDN's published IP ranges
-reach 80/443** (tcp and udp), e.g. in the VPS provider's firewall. With rootful
-Docker `ufw` cannot do it, published ports bypass it (see
-[Guide](./Guide#firewall)). Keep the list current, CDNs add ranges. The voice
+Requirement: firewall the origin so **only the CDN's published IP ranges
+reach 80/443** (tcp and udp), e.g. in the VPS provider's firewall. `ufw`
+cannot do this with rootful Docker: published ports bypass it (see
+[Guide](./Guide#firewall)). Keep the list current, CDNs add ranges. Voice
 ports stay open to everyone: voice does not go through the CDN.
 
 **`CAESAR_TRUSTED_PROXY_HOPS`**, without the header:
 
-- `1` (default): by default Caddy trusts no proxy, so it drops the
-  `X-Forwarded-For` the CDN sent and puts the CDN edge address there. Nothing is
-  spoofable, but every user now shares a handful of edge IPs: one person
-  failing logins or hitting a rate limit locks out everyone behind the same
-  edge. Not usable as is.
-- `2`: correct only together with a [Custom Caddyfile](./Guide#custom-caddyfile)
-  that tells Caddy which peers are the CDN, so it keeps their
-  `X-Forwarded-For` and appends the edge address:
+- `1` (default): Caddy trusts no proxy, so it replaces the CDN's
+  `X-Forwarded-For` with the edge address. Nothing is spoofable, but users
+  share a handful of edge IPs: one person failing logins or hitting a rate
+  limit locks out everyone on the same edge. Not usable as is.
+- `2`: only with a [Custom Caddyfile](./Guide#custom-caddyfile) that tells
+  Caddy which peers are the CDN, so it keeps their `X-Forwarded-For` and
+  appends the edge address:
 
   ```Caddyfile
   {
@@ -83,14 +82,14 @@ ports stay open to everyone: voice does not go through the CDN.
   }
   ```
 
-  A request that reaches the origin directly is not from a trusted range, so
-  Caddy overwrites its `X-Forwarded-For` with the real peer (one entry, fewer
-  than 2 hops, and the server falls back to the socket peer, which is Caddy:
-  such requests share one bucket instead of picking their own IP). `2` without
-  `trusted_proxies` behaves the same for everybody: all users in one bucket.
+  A direct request to the origin is not from a trusted range, so Caddy
+  overwrites its `X-Forwarded-For` with the real peer. That is one entry,
+  fewer than 2 hops, so the server falls back to the socket peer (Caddy):
+  direct requests share one bucket instead of picking their own IP. `2`
+  without `trusted_proxies` puts all users in that one bucket.
 
-Either way the origin firewall above is the better half of the fix: it is what
-keeps people from skipping the CDN at all.
+Either way, set up the origin firewall above: it is what stops people from
+skipping the CDN.
 
 ---
 
@@ -137,7 +136,7 @@ Two consequences worth knowing before you edit either file:
   as one site block, and the app would then derive a nonsense RP ID from it:
   hardware 2FA and passkeys stop verifying while password login keeps working.
   The server rejects such a value at boot instead. Aliases get their own
-  `redir` block, see [Home](./Guide#domains).
+  `redir` block, see [Guide](./Guide#domains).
 - **Ports are Caddy's job.** The prod caddy service publishes 80/443 only, so
   `CAESAR_SITE=example.com:9000` just makes Caddy listen where nothing is
   published. `localhost:8443` is the one supported ported form (`prod-dev`).
