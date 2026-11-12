@@ -45,7 +45,9 @@ ufw allow 40000:40002/udp
 ufw enable && ufw status
 ```
 
-> Note: which firewall covers the published ports depends on the engine.
+> [!NOTE]
+> Which firewall covers the published ports depends on the engine.
+>
 > - Rootful `docker` (the default install) publishes ports through its own `iptables` chain, evaluated before `ufw`. `ufw` only covers what runs on the host itself (sshd, accidental listeners). Without a provider firewall, the `ports:` blocks of `docker-compose.yaml` alone decide what is public: 80, 443 and the voice range. Any port you add there is public, whatever `ufw status` says.
 > - Rootless `podman` (and rootless docker) publish through a userspace forwarder (regular host sockets), so `ufw` applies: without the two voice rules above, calls do not connect.
 
