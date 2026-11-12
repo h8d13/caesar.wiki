@@ -108,13 +108,9 @@ It can be domains, IPs directly, Tailscale nodes, whatever. One host, no port:
 the port belongs to Caddy, which publishes 80/443 (`host:port` only works for
 [prod-dev](./Dev#prod-dev-testing) on `:8443`).
 
-Both containers read it, for different reasons: Caddy as the site address (cert
-name + which `Host` it answers), the server as the WebAuthn RP ID and expected
-origin.
-
 To set these easily you can:
 
-## Quickstart testing locally
+## Quickstart testing locally (prod-dev)
 
 ```shell
 echo "CAESAR_SITE=localhost" >> .env
@@ -241,8 +237,7 @@ docker compose pull && docker compose up -d --force-recreate
 ```
 
 `up -d` alone never re-pulls a tag it already has, and `edge` / `latest` move
-with every publish: skip the `pull` and the old build keeps running. The
-version shown in the app is the commit the image was built from.
+with every publish. The version shown in the app is the commit the image was built from.
 
 Data volumes are kept. `--force-recreate` because podman-compose leaves a
 running container on its old image when only the pulled tag changed.
