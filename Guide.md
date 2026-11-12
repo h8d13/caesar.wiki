@@ -136,9 +136,11 @@ Each mediasoup worker gets one port. Defaults fit a cheap 4 vCPUs server:
       - "40000-40002:40000-40002/udp"
 ```
 
-> Note: one vCPU left free, you could also try 4.
-> More workers: raise `CAESAR_WEBRTC_WORKERS` and widen that range to match (your hardware becomes the limit).
-> Fewer than 4 vCPUs: lower `CAESAR_WEBRTC_WORKERS` (vCPUs minus one, at least 1).
+> [!NOTE]
+> One vCPU is left free, you could also try 4.
+>
+> - More workers: raise `CAESAR_WEBRTC_WORKERS` and widen that range to match (your hardware becomes the limit).
+> - Fewer than 4 vCPUs: lower `CAESAR_WEBRTC_WORKERS` (vCPUs minus one, at least 1).
 
 The `caesar` container is capped so it cannot starve the host (sshd, caddy):
 2 GiB of memory (`CAESAR_MEM_LIMIT`), 512 processes/threads, logs rotated at
