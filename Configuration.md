@@ -72,7 +72,7 @@ ports stay open to everyone: voice does not go through the CDN.
   `X-Forwarded-For` with the edge address. Nothing is spoofable, but users
   share a handful of edge IPs: one person failing logins or hitting a rate
   limit locks out everyone on the same edge. Not usable as is.
-- `2`: only with a [Custom Caddyfile](./Guide#custom-caddyfile) that tells
+- `2`: only with a [Custom Caddyfile](./Domains-and-Caddy#custom-caddyfile) that tells
   Caddy which peers are the CDN, so it keeps their `X-Forwarded-For` and
   appends the edge address:
 
@@ -123,7 +123,7 @@ command: >-
 `compose.prod-dev.yaml` adds `--internal-certs` (self-signed) with fixed
 `localhost:8443` / `caesar:4991`. The app only sees what sits in the
 **caesar** service's `environment:` block. With a
-[Custom Caddyfile](./Guide#custom-caddyfile) the site address is whatever you
+[Custom Caddyfile](./Domains-and-Caddy#custom-caddyfile) the site address is whatever you
 write there, keep it equal to `CAESAR_SITE`.
 
 `CAESAR_SITE` reaches both, and means something different on each side:
@@ -139,7 +139,7 @@ Two consequences worth knowing before you edit either file:
   as one site block, and the app would then derive a nonsense RP ID from it:
   hardware 2FA and passkeys stop verifying while password login keeps working.
   The server rejects such a value at boot instead. Aliases get their own
-  `redir` block, see [Guide](./Guide#domains).
+  `redir` block, see [Domains and Caddy](./Domains-and-Caddy#domains).
 - **Ports are Caddy's job.** The prod caddy service publishes 80/443 only, so
   `CAESAR_SITE=example.com:9000` just makes Caddy listen where nothing is
   published. `localhost:8443` is the one supported ported form (`prod-dev`).

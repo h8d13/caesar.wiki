@@ -13,7 +13,7 @@ It only saves one DNS record per instance; plain `foo IN A ...` records work the
 ## Adding an instance
 
 Each instance needs its own port range (one port per mediasoup worker), its own data directory, and a Caddy site block.
-Site blocks mean a [Custom Caddyfile](./Guide#custom-caddyfile): set that up first.
+Site blocks mean a [Custom Caddyfile](./Domains-and-Caddy#custom-caddyfile): set that up first.
 
 **1. Add the service to `docker-compose.override.yaml`**
 
