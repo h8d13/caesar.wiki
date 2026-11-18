@@ -23,9 +23,10 @@ No key lives in both. Set ports, debug, WebRTC and the user cap via env; tune th
 | `CAESAR_MAX_USERS` | `0` (unlimited) | non-negative integer | Cap on active (non-deleted) registered users. Bootstrap (first signup) always bypasses. New invites refused at cap; signup refused at cap. UI shows `X / Y users` on the Invites screen when set. |
 | `CAESAR_WEBRTC_WORKERS` | `3` in `docker-compose.yaml` (`1` bare server) | non-negative integer | Mediasoup worker processes. Each worker binds `CAESAR_WEBRTC_PORT + i`. Must fit the published port range in `docker-compose.yaml` (`40000-40002`). Primary CPU/concurrency lever. |
 | `CAESAR_WEBRTC_PORT` | `40000` | positive integer | Base port for mediasoup workers. Worker N binds base+N. |
-| `CAESAR_WEBRTC_ANNOUNCED_ADDRESS` | empty (auto) | IP literal | LAN/public IP advertised in ICE candidates. Set only when clients can't reach the host via its default address (e.g. testing from another LAN device against `prod-dev`). |
+| `CAESAR_WEBRTC_ANNOUNCED_ADDRESS` | empty (= `CAESAR_SITE`'s host) | IPv4 address or hostname | Address voice/video clients connect to, sent in the ICE candidates. Resolved to IPv4 once at boot (a DNS change needs a restart). Set it only when `CAESAR_SITE` does not resolve to this server: a proxy/CDN that does not forward UDP, or testing from another LAN device against `prod-dev`. |
+| `CAESAR_WEBRTC_ANNOUNCED_ADDRESS_V6` | empty (IPv4 only) | IPv6 address or hostname with an AAAA record | Also announce an IPv6 address for voice/video. The published voice ports must be reachable over IPv6 too (an IPv6-enabled container network, or host networking), otherwise clients get candidates they cannot reach. A value that gives no IPv6 address logs a warning and leaves IPv6 off. |
 | `CAESAR_WEBRTC_MAX_BITRATE` | `30000000` (30 Mbps) | positive integer (bps) | Per-user transport cap (sum of inbound + outbound across that user's mic/cam/screenshare). Applied via `setMaxIncomingBitrate` / `setMaxOutgoingBitrate`. |
-| `CAESAR_WEBRTC_TCP` | `true` | `true`, `false` (anything else stops the server at boot) | TCP fallback on the media ports, for clients whose network blocks UDP. `false` = UDP only: no TCP listener, no TCP candidates. Removes the connection-flood surface, see [Guide](./Guide#media-ports); those clients can then not join voice. |
+| `CAESAR_WEBRTC_TCP` | `true` | `true`, `false` (anything else stops the server at boot) | TCP fallback on the media ports, for clients whose network blocks UDP. `false` = UDP only: no TCP listener, no TCP candidates. Removes the connection-flood surface, see [Firewall](./Firewall#media-ports); those clients can then not join voice. |
 | `CAESAR_WEBRTC_LOG_LEVEL` | `warn` in prod, `debug` in dev | `debug`, `warn`, `error`, `none` | Mediasoup worker log verbosity. |
 | `CAESAR_WEBAUTHN_RPNAME` | `Caesar` | string | 2FA hardware keys. Display name shown in browser 2FA prompts. |
 | `CAESAR_TRUSTED_PROXY_HOPS` | `1` | non-negative integer | Reverse proxies in front of the app. Client IP (for rate limiting + audit) is the Nth `X-Forwarded-For` from the right. `1` matches the bundled Caddy; `0` = exposed directly (trust socket peer only). With a CDN in front, read [Behind a CDN](#behind-a-cdn-client-ip) first. |
@@ -62,7 +63,7 @@ or what `CAESAR_SITE` resolves to).
 Requirement: firewall the origin so **only the CDN's published IP ranges
 reach 80/443** (tcp and udp), e.g. in the VPS provider's firewall. `ufw`
 cannot do this with rootful Docker: published ports bypass it (see
-[Guide](./Guide#firewall)). Keep the list current, CDNs add ranges. Voice
+[Firewall](./Firewall#ports-to-open)). Keep the list current, CDNs add ranges. Voice
 ports stay open to everyone: voice does not go through the CDN.
 
 **`CAESAR_TRUSTED_PROXY_HOPS`**, without the header:
@@ -102,6 +103,7 @@ skipping the CDN.
 |---|---|---|
 | `CAESAR_ENV` | `Dockerfile.prod` (= `production`) | Marks runtime as production. Dev path leaves it unset. |
 | `CAESAR_BUILD_VERSION` | Docker `--build-arg`: CI image (tag or short hash). Unset: git short hash, or `dev` without git (local image builds) | Burned into the bundle at build time. Surfaced in UI. |
+| `CAESAR_PROFILE` | Docker `--build-arg`, passed through by `compose.prod-dev.yaml`. Unset in published images | Non-empty = client sourcemaps + `react-dom/profiling`, for re-render profiling. Build time only. |
 | `XDG_CONFIG_HOME` | `Dockerfile.prod` (= `/home/node/.config`) | Data path parent: everything lives in `$XDG_CONFIG_HOME/caesar`, the mount point of the data volume. |
 
 ---
