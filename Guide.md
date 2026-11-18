@@ -57,6 +57,103 @@ To test, `curl -v` that port from another machine: it should hang at `Trying...`
 
 You can also do the same with any firewall equivalent: `firewalld` ...
 
+### Media ports
+
+The voice range is the one thing Caddy is not in front of: WebRTC media
+cannot be reverse-proxied, so `40000-40002` reach the server directly.
+
+- **UDP**: packets that do not belong to a call are dropped one by one,
+  nothing is kept per sender.
+- **TCP** (same ports, the fallback for networks that block UDP): every
+  connection is held by the server, so a flood of connections that are
+  opened and left idle ties up memory and file descriptors.
+
+Pick one:
+
+**Turn TCP off**, if your users do not need the fallback (it only matters
+on networks that block outgoing UDP: some offices, hotels, VPNs):
+
+```shell
+# .env
+CAESAR_WEBRTC_TCP=false
+```
+
+Then `docker compose up -d`. The server binds no TCP socket on the media
+ports. You can also remove the `40000-40002/tcp` line from
+`docker-compose.yaml` and the `ufw allow 40000:40002/tcp` rule.
+
+**Keep TCP and limit new connections per source** with `nftables`. `ufw
+limit` is not enough: with rootful Docker, published ports never reach `ufw`
+(note above). The table below is its own table, hooked before Docker's port
+forwarding, so it applies under any engine and is left alone by `ufw` and
+Docker reloads.
+
+`/etc/caesar-media.nft` (adjust `40000-40002` to your published range):
+
+```
+#!/usr/sbin/nft -f
+# Caesar: per-source limit on new TCP connections to the media ports.
+
+table inet caesar_media
+delete table inet caesar_media
+
+table inet caesar_media {
+	set new4 {
+		type ipv4_addr
+		flags dynamic,timeout
+		timeout 1m
+		size 65536
+	}
+
+	# IPv6 is counted per /64: one host usually owns a whole one
+	set new6 {
+		type ipv6_addr
+		flags dynamic,timeout
+		timeout 1m
+		size 65536
+	}
+
+	chain prerouting {
+		type filter hook prerouting priority raw; policy accept;
+
+		tcp dport 40000-40002 tcp flags syn / fin,syn,rst,ack add @new4 { ip saddr limit rate over 30/minute burst 30 packets } drop
+		tcp dport 40000-40002 tcp flags syn / fin,syn,rst,ack add @new6 { ip6 saddr and ffff:ffff:ffff:ffff:: limit rate over 30/minute burst 30 packets } drop
+	}
+}
+```
+
+Load it now, and at boot with `/etc/systemd/system/caesar-media-limit.service`:
+
+```ini
+[Unit]
+Description=Caesar media ports: per-source TCP connection limit
+Wants=network-pre.target
+Before=network-pre.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/caesar-media.nft
+ExecStop=/usr/sbin/nft delete table inet caesar_media
+
+[Install]
+WantedBy=multi-user.target
+```
+
+```shell
+systemctl daemon-reload && systemctl enable --now caesar-media-limit
+nft list table inet caesar_media
+```
+
+Do not put it in `/etc/nftables.conf`: on Debian/Ubuntu that file starts
+with `flush ruleset`, which wipes Docker's and `ufw`'s rules when loaded.
+
+A voice join over TCP opens 2 connections (send + receive), so 30 per
+minute leaves room for several people behind one address; raise it for a
+large shared network. `nft list set inet caesar_media new4` shows the
+sources being counted. This bounds how fast one address opens connections,
+not a flood spread over many addresses: for that, turn TCP off.
+
 ---
 
 ## Get Caesar
