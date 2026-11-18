@@ -133,20 +133,18 @@ write there, keep it equal to `CAESAR_SITE`.
 | Caddy | site address: which `Host` matches, which name ACME requests a cert for, and (if you write `host:port`) which port to listen on |
 | server | `RP_ID` = hostname with the port stripped; `EXPECTED_ORIGIN` = scheme + full value. Scheme is `http` only for bare `localhost`, `https` otherwise |
 
-Two consequences worth knowing before you edit either file:
+Rules for `CAESAR_SITE`:
 
-- **One host per instance.** Caddy happily takes `example.com, www.example.com`
-  as one site block, and the app would then derive a nonsense RP ID from it:
-  hardware 2FA and passkeys stop verifying while password login keeps working.
-  The server rejects such a value at boot instead. Aliases get their own
-  `redir` block, see [Domains and Caddy](./Domains-and-Caddy#domains).
-- **Ports are Caddy's job.** The prod caddy service publishes 80/443 only, so
-  `CAESAR_SITE=example.com:9000` just makes Caddy listen where nothing is
-  published. `localhost:8443` is the one supported ported form (`prod-dev`).
-
-Nothing else in the server checks request origin: it is same-origin by design
-(CSP + `Cross-Origin-Opener-Policy` / `-Resource-Policy: same-origin`, no CORS
-allowlist). `CAESAR_SITE` is not a CORS setting.
+- One host only, no list. `example.com, www.example.com` is a valid Caddy site
+  address but gives a broken RP ID (hardware 2FA and passkeys fail, password
+  login still works), so the server refuses to boot on it. Put aliases in
+  their own `redir` block, see [Domains and Caddy](./Domains-and-Caddy#domains).
+- No port. Prod publishes 80/443 only, so `example.com:9000` makes Caddy
+  listen on a port that is not published. The only exception is
+  `localhost:8443` for `prod-dev`.
+- It is not a CORS setting. The server is same-origin only (CSP +
+  `Cross-Origin-Opener-Policy` / `-Resource-Policy: same-origin`, no CORS
+  allowlist) and does no other origin check.
 
 ---
 
